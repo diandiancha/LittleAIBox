@@ -42,6 +42,8 @@ import { formatRelayModelLabel } from './relay-models.js';
 import router, { DEFAULT_SETTINGS_SECTION, DEFAULT_SUBSCRIPTION_SECTION } from './router.js';
 import { handleFinalRenderAutoFollow, ScrollManager } from './scroll-manager.js';
 import { createStreamImageRuntime } from './stream-image-runtime.js';
+import { preserveSelectionDuringUpdate } from './stream-selection-guard.js';
+import { bindChatTextSelection } from './scroll/chat-text-selection.js';
 import { closeCanvasDrawer, enhanceCanvasBlocks, isCanvasDrawerOpen, reloadCanvasDrawerPreview } from './canvas/canvas-drawer-renderer.js';
 import { decodeCanvasAttribute, getCanvasFenceLanguage, normalizeCanvasType } from './canvas/canvas-utils.js';
 import './canvas/canvas.css';
@@ -12953,33 +12955,21 @@ function expandCanvasProtocolForExport(content) {
     );
 }
 
+function preserveMessageSelectionDuringUpdate(element, update) {
+    return preserveSelectionDuringUpdate(element, update, {
+        withScrollPreservation: restore => scrollManager.preserveScrollDuringSelectionRestore(restore)
+    });
+}
+
 function renderMessageContent(element, content, citations = null, isFinalRender = false, options = {}) {
-    if (!isFinalRender) {
-        const throttleState = element.__renderThrottle || (element.__renderThrottle = {
-            pending: false,
-            latestArgs: null
-        });
+    const renderArgs = { content, citations, isFinalRender, options };
+    if (!streamImageRuntime.beginMessageRender(element, renderArgs)) return null;
+    return preserveMessageSelectionDuringUpdate(element, () =>
+        renderMessageContentNow(element, content, citations, isFinalRender, options)
+    );
+}
 
-        if (throttleState.pending) {
-            throttleState.latestArgs = { content, citations, options };
-            return null;
-        }
-
-        throttleState.pending = true;
-        throttleState.latestArgs = null;
-
-        requestAnimationFrame(() => {
-            throttleState.pending = false;
-            if (throttleState.latestArgs) {
-                const args = throttleState.latestArgs;
-                throttleState.latestArgs = null;
-                renderMessageContent(element, args.content, args.citations, false, args.options);
-            }
-        });
-    } else {
-        delete element.__renderThrottle;
-    }
-
+function renderMessageContentNow(element, content, citations, isFinalRender, options) {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const { forcePlainText = false } = options || {};
     const resolveRenderMessageTimestamp = () => {
@@ -13010,7 +13000,9 @@ function renderMessageContent(element, content, citations = null, isFinalRender 
             console.warn(getToastMessage('console.mobileRenderTimeout'));
             if (typeof content === 'string' && content.includes('<table')) {
                 const simplifiedContent = content.replace(/<table[^>]*>[\s\S]*?<\/table>/gi, `[${getToastMessage('ui.tableTooLarge')}]`);
-                element.innerHTML = DOMPurify.sanitize(simplifiedContent);
+                preserveMessageSelectionDuringUpdate(element, () => {
+                    element.innerHTML = DOMPurify.sanitize(simplifiedContent);
+                });
             }
         }, 2000); // 2秒超时
     }
@@ -23888,88 +23880,14 @@ function setupEventListeners() {
         }
     }
 
-    const chatArea = document.querySelector('.chat-area');
-    let scrollInterval = null;
-    let isSelecting = false;
-    let isTouchSession = false;
-
-    const checkSelection = () => {
-        const selection = window.getSelection();
-        const newIsSelecting = selection && !selection.isCollapsed;
-
-        if (newIsSelecting && !isSelecting && isTouchSession) {
-            isSelecting = true;
-        }
-        else if (!isTouchSession) {
-            isSelecting = newIsSelecting;
-        }
-    };
-
-    const handleMoveForSelectionScroll = (e) => {
-        if (!isSelecting) {
-            stopSmoothScroll();
-            return;
-        }
-
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const rect = chatArea.getBoundingClientRect();
-
-        const edgeSize = 80;
-        let speed = 0;
-
-        if (clientY < rect.top + edgeSize) {
-            const intensity = Math.min(1, (rect.top + edgeSize - clientY) / edgeSize);
-            speed = -2 - (intensity * 10);
-        } else if (clientY > rect.bottom - edgeSize) {
-            const intensity = Math.min(1, (clientY - (rect.bottom - edgeSize)) / edgeSize);
-            speed = 2 + (intensity * 10);
-        }
-
-        if (speed !== 0) {
-            startSmoothScroll(speed);
-            if (e.cancelable) {
-                e.preventDefault();
-            }
-        } else {
-            stopSmoothScroll();
-        }
-    };
-
-    const startSmoothScroll = (speed) => {
-        if (scrollInterval) return;
-        scrollInterval = setInterval(() => {
-            chatArea.scrollTop += speed;
-        }, 16);
-    };
-
-    const stopSmoothScroll = () => {
-        if (scrollInterval) {
-            clearInterval(scrollInterval);
-            scrollInterval = null;
-        }
-    };
-
-    chatArea.addEventListener('touchstart', () => {
-        isTouchSession = true;
-    }, { passive: true });
-
-    chatArea.addEventListener('mousedown', () => {
-        isTouchSession = false;
-    }, { passive: true });
-
-    document.addEventListener('selectionchange', checkSelection);
-    document.addEventListener('mousemove', handleMoveForSelectionScroll);
-    document.addEventListener('touchmove', handleMoveForSelectionScroll, { passive: false }); // passive: false 允许 preventDefault
-
-    const handleEndSession = () => {
-        stopSmoothScroll();
-        isSelecting = false;
-        isTouchSession = false;
-    };
-
-    document.addEventListener('mouseup', handleEndSession);
-    document.addEventListener('touchend', handleEndSession);
-    document.addEventListener('touchcancel', handleEndSession);
+    // 当前版本的全局清理在可取消的 beforeunload 中执行。页面真正退出时再解绑选区。
+    const unbindChatTextSelection = bindChatTextSelection({
+        root: document.querySelector('.chat-area'),
+        scrollManager
+    });
+    window.addEventListener('pagehide', event => {
+        if (!event.persisted) unbindChatTextSelection();
+    });
 
     weeklyTimerInterval = setInterval(updateWeeklyTimer, 1000);
     addGlobalCleanup(() => {

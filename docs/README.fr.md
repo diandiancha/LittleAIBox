@@ -136,6 +136,7 @@ LittleAIBox est parfait pour :
 - **Espace Canvas** : Cartes en streaming, consultation/modification/copie du code et aperçus isolés HTML, Markdown, SVG, composants React/Vue, p5 et Markmap ; vue partagée sur ordinateur et panneau mobile. Les autres langages proposent l’affichage et la coloration du code, pas son exécution arbitraire. La génération nécessite un backend compatible avec `context_mode: "canvas"` et les réponses `<canvasmode type="…" title="…">…</canvasmode>`.
 - **Rythme du Streaming** : Réutilise le régulateur du projet complet pour adapter la sortie aux arrivées de texte et à la file des familles de modèles prises en charge, en conservant la saisie de repli pour les autres modèles
 - **Contenu Riche Incrémental** : Réutilise les utilitaires de mise à jour du DOM et d’état des formules du projet complet pour ajouter du contenu, conserver les nœuds rendus réutilisables et restaurer le défilement horizontal des formules correspondantes après remplacement d’une zone
+- **Sélection pendant la réponse** — Vous pouvez sélectionner du texte pendant la génération. À chaque mise à jour du Markdown, le chat tente de préserver le texte sélectionné et le sens de la sélection. Faites glisser le pointeur vers le haut ou le bas du chat pour faire défiler la réponse.
 
 ### 🛠️ **Fonctionnalités IA Avancées**
 - **Modes d'Interaction Multiples** :
@@ -514,6 +515,8 @@ LittleAIBox/
 │   ├── main.js            # Logique principale de l'application
 │   ├── stream-pacer.js    # Régulateur adaptatif copié du projet complet
 │   ├── stream-text-update.js # Planification et application des mises à jour incrémentales du DOM
+│   ├── stream-selection-guard.js # Restauration de la sélection de texte
+│   ├── scroll/chat-text-selection.js # Sélection et défilement aux bords
 │   ├── api-config.js      # Configuration de l'API
 │   ├── auth-oauth.js      # Authentification OAuth (Google, GitHub)
 │   ├── auth-template.js   # Templates UI d'authentification

@@ -136,6 +136,7 @@ LittleAIBox es perfecto para:
 - **Espacio Canvas**: Tarjetas en streaming, consulta/edición/copia del código y vistas previas aisladas de HTML, Markdown, SVG, componentes React/Vue, p5 y Markmap; vista dividida en escritorio y panel móvil. Los demás lenguajes ofrecen consulta y resaltado, no ejecución arbitraria. La generación requiere un backend compatible con `context_mode: "canvas"` y respuestas `<canvasmode type="…" title="…">…</canvasmode>`.
 - **Ritmo de Streaming**: Reutiliza el regulador del proyecto completo para ajustar la salida según las llegadas de texto y la cola en las familias de modelos compatibles, conservando la escritura de respaldo para otros modelos
 - **Contenido Enriquecido Incremental**: Reutiliza los auxiliares de actualización del DOM y estado de fórmulas del proyecto completo para añadir contenido, conservar nodos renderizados reutilizables y restaurar el desplazamiento horizontal de fórmulas coincidentes tras reemplazar una región
+- **Selección durante la respuesta** — Puedes seleccionar texto mientras se genera la respuesta. Al actualizar Markdown, el chat intenta conservar el texto seleccionado y la dirección de la selección. Arrastra hacia el borde superior o inferior del chat para desplazarte.
 
 ### 🛠️ **Características Avanzadas de IA**
 - **Múltiples Modos de Interacción**：
@@ -514,6 +515,8 @@ LittleAIBox/
 │   ├── main.js            # Lógica principal de la aplicación
 │   ├── stream-pacer.js    # Regulador adaptativo copiado del proyecto completo
 │   ├── stream-text-update.js # Planificación y aplicación de cambios incrementales del DOM
+│   ├── stream-selection-guard.js # Restauración de la selección de texto
+│   ├── scroll/chat-text-selection.js # Selección y desplazamiento en los bordes
 │   ├── api-config.js      # Configuración de API
 │   ├── auth-oauth.js     # Autenticación OAuth (Google, GitHub)
 │   ├── auth-template.js  # Plantillas de UI de autenticación

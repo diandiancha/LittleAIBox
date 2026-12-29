@@ -139,6 +139,7 @@ LittleAIBox 非常适合：
 - **Canvas 画布**: 流式卡片、源码查看/编辑/复制，以及 HTML、Markdown、SVG、React/Vue 组件、p5 和 Markmap 独立预览；支持桌面分栏与移动端抽屉。其他语言类型提供源码查看和高亮，不表示可执行任意语言。生成画布需要兼容后端，使用 `context_mode: "canvas"` 和 `<canvasmode type="…" title="…">…</canvasmode>` 响应协议。
 - **流式配速**: 复用完整项目已有配速器，按文本到达情况和队列积压调整适配模型的输出节奏，其他模型保留回退打字路径
 - **富文本增量更新**: 复用完整项目已有 DOM 提交和公式状态机制，优先追加内容、保留可复用的已渲染节点，并在区域重建后恢复相同公式的横向滚动位置
+- **流式回复中的文本选择** — 选中文字时，回复会继续生成。Markdown 重新排版后，聊天区会尽量保留选中的文字和拖选方向。拖向聊天区的上沿或下沿可以继续滚动选取。
 
 ### 🛠️ **高级 AI 功能**
 - **多种交互模式**：
@@ -548,6 +549,8 @@ LittleAIBox/
 │   ├── stream-image-runtime.js  # 流式图片处理
 │   ├── stream-pacer.js         # 从完整项目同步的自适应流式配速器
 │   ├── stream-text-update.js   # 增量 DOM 更新规划与提交
+│   ├── stream-selection-guard.js # 消息更新时恢复文本选区
+│   ├── scroll/chat-text-selection.js # 拖选与边缘滚动
 │   ├── sync-queue.js            # 离线重试/同步队列
 │   ├── router.js                # 客户端路由
 │   ├── sw-custom.js             # Service Worker 逻辑

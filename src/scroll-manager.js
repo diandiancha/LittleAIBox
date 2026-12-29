@@ -9,6 +9,8 @@ export class ScrollManager {
         this.isAutoScrolling = false;
         this.lastScrollTime = 0;
         this.lastUserScrollAt = 0;
+        this.userScrollVersion = 0;
+        this._selectionRestoreScroll = null;
 
         // 配置
         this.scrollDebounceMs = 150;
@@ -105,6 +107,7 @@ export class ScrollManager {
         this.isAutoScrolling = true;
         this.lastScrollTime = Date.now();
         this.lastAutoScrollTop = targetTop;
+        this._selectionRestoreScroll = null;
         this._lastContentHeight = container.scrollHeight;
         container.scrollTop = targetTop;
         this._lastObservedScrollTop = container.scrollTop;
@@ -128,6 +131,30 @@ export class ScrollManager {
 
     resetUserScrollState() {
         this.userHasScrolledUp = false;
+        this._selectionRestoreScroll = null;
+    }
+
+    preserveScrollDuringSelectionRestore(restore) {
+        const container = this.container;
+        if (!container) return restore();
+        const scrollTop = container.scrollTop;
+        const scrollLeft = container.scrollLeft;
+        const userScrollVersion = this.userScrollVersion;
+        try {
+            return restore();
+        } finally {
+            if (container === this.container && container.isConnected && userScrollVersion === this.userScrollVersion) {
+                if (container.scrollTop !== scrollTop) container.scrollTop = scrollTop;
+                if (container.scrollLeft !== scrollLeft) container.scrollLeft = scrollLeft;
+                this._selectionRestoreScroll = {
+                    container,
+                    userScrollVersion,
+                    scrollTop: container.scrollTop
+                };
+                this._lastObservedScrollTop = container.scrollTop;
+                this._lastContentHeight = container.scrollHeight;
+            }
+        }
     }
 
     scrollToBottom() {
@@ -343,6 +370,8 @@ export class ScrollManager {
     }
 
     markUserScrollIntent() {
+        this._selectionRestoreScroll = null;
+        this.userScrollVersion += 1;
         const now = Date.now();
         this.userScrollIntentUntil = now + this.userIntentWindowMs;
         this.lastUserScrollAt = now;
@@ -394,6 +423,14 @@ export class ScrollManager {
         const delta = currentTop - prevTop;
 
         this._lastContentHeight = currentHeight;
+        const selectionRestore = this._selectionRestoreScroll;
+        this._selectionRestoreScroll = null;
+        if (selectionRestore && selectionRestore.container === container
+            && selectionRestore.userScrollVersion === this.userScrollVersion
+            && Math.abs(currentTop - selectionRestore.scrollTop) <= 0.5) {
+            this._lastObservedScrollTop = currentTop;
+            return;
+        }
 
         const userIntentActive = now <= this.userScrollIntentUntil;
         const autoEvent = this.isAutoScrollEvent(now, currentTop);
@@ -442,6 +479,7 @@ export class ScrollManager {
         this.isUserScrolling = true;
         this.lastScrollTime = now;
         this.lastUserScrollAt = now;
+        this.userScrollVersion += 1;
 
         if (this._scrollTimeout) clearTimeout(this._scrollTimeout);
         this._scrollTimeout = setTimeout(() => {
