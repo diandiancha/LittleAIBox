@@ -183,6 +183,9 @@
         "medium": "中"
     },
     "fileManagement": {
+        "fileEmpty": "このファイルには表示できる内容がありません。",
+        "originalPreviewUnavailable": "元のファイルを利用できないため、保存済みの抽出内容を表示しています。",
+        "originalPreviewFailed": "元のレイアウトを表示できないため、保存済みの抽出内容を表示しています。",
         "deleteSelected": "選択項目を削除",
         "pageNumber": "{number}ページ",
         "pageParseFailed": "{number}ページの解析に失敗しました",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "ダウンロードしました",
         "canvasModeOn": "キャンバスモードがオンになりました",
         "canvasModeOff": "キャンバスモードがオフになりました",
         "exportInProgress": "エクスポート中です、\nページを操作しないでください",

@@ -101,6 +101,7 @@ LittleAIBox/
 │   ├── mathrender/        # 公式预处理与渲染
 │   ├── keyboard/          # 原生/浏览器驱动与聊天适配
 │   ├── file-parsers/      # 文档读取与解析生命周期
+│   ├── file-viewer/       # 已发送附件预览及提取内容展示
 │   ├── worker-parsers/    # 文档解析 Worker
 │   ├── floating-timeline.js # 浮动时间轴导航
 │   ├── style.css          # 全局样式

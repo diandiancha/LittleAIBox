@@ -183,6 +183,9 @@
         "medium": "Medio"
     },
     "fileManagement": {
+        "fileEmpty": "Este archivo no tiene contenido para mostrar.",
+        "originalPreviewUnavailable": "El archivo original no está disponible. Se muestra el contenido extraído guardado.",
+        "originalPreviewFailed": "No se puede mostrar el diseño original. Se muestra el contenido extraído guardado.",
         "deleteSelected": "Eliminar seleccionados",
         "pageNumber": "Página {number}",
         "pageParseFailed": "Error al analizar la página {number}",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "Descarga completada",
         "canvasModeOn": "Modo lienzo activado",
         "canvasModeOff": "Modo lienzo desactivado",
         "exportInProgress": "Exportación en curso,\npor favor no opere la página",

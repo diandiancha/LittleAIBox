@@ -661,27 +661,14 @@
     </button>
 
     <!-- 文件查看器 -->
-    <div id="file-viewer-overlay" class="modal-overlay">
-        <div id="file-viewer" class="modal">
-            <div class="modal-header">
-                <span id="file-viewer-filename"></span>
-                <div class="file-viewer-actions">
-                    <button id="copy-file-content">
-                        <svg viewBox="0 0 24 24">
-                            <path
-                                d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
-                        </svg>
-                        <span data-i18n-key="ui.copyContent">Copy Content</span>
-                    </button>
-                    <button id="file-viewer-close" class="close-btn">&times;</button>
-                </div>
-            </div>
-            <div class="modal-content">
-                <pre id="file-viewer-code-container"
-                    style="display: none;"><code id="file-viewer-code" class="hljs"></code></pre>
-
-                <div id="file-viewer-text-container"
-                    style="display: none; white-space: pre-wrap; padding: 20px; font-family: 'Fira Code', 'Consolas', monospace; font-size: 14px; line-height: 1.5;">
+    <div id="file-viewer-overlay" class="sideloading-layer">
+        <div id="file-viewer" class="sideloading-panel">
+            <div class="sideloading-panel-inner">
+                <div id="file-viewer-header-host"></div>
+                <div class="loader-bar file-viewer-loader" role="progressbar" aria-hidden="true"></div>
+                <div class="file-viewer-content">
+                    <pre id="file-viewer-code-container"><code id="file-viewer-code" class="hljs"></code></pre>
+                    <div id="file-viewer-text-container"></div>
                 </div>
             </div>
         </div>

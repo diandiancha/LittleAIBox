@@ -44,7 +44,11 @@ import { handleFinalRenderAutoFollow, ScrollManager } from './scroll-manager.js'
 import { createStreamImageRuntime } from './stream-image-runtime.js';
 import { preserveSelectionDuringUpdate } from './stream-selection-guard.js';
 import { bindChatTextSelection } from './scroll/chat-text-selection.js';
+import { createFilePart, inheritPreviewFile, viewerData } from './file-viewer/file-viewer-data.js';
+import { createFileViewer } from './file-viewer/file-viewer.js';
+import { isPlainTextFile } from './file-viewer/file-viewer-format.js';
 import { closeCanvasDrawer, enhanceCanvasBlocks, isCanvasDrawerOpen, reloadCanvasDrawerPreview } from './canvas/canvas-drawer-renderer.js';
+import { resetSideloadingWidth } from './sideloading/sideloading-resize.js';
 import { decodeCanvasAttribute, getCanvasFenceLanguage, normalizeCanvasType } from './canvas/canvas-utils.js';
 import './canvas/canvas.css';
 import { planStreamingContentUpdate, commitStreamingContentUpdate } from './stream-text-update.js';
@@ -3601,7 +3605,6 @@ let attachments = [];
 const chatDraftStore = new Map();
 const CHAT_DRAFT_DEFAULT_KEY = '__default__';
 const aiOptimizedContentStore = new WeakMap();
-let removeFileViewerLinkHandler = null;
 let isProcessing = false;
 let isSendingMessage = false;
 let wasImageGenerated = false;
@@ -4333,8 +4336,7 @@ function populateElements() {
     elements.mfaDescription = document.getElementById('mfa-method-description');
     elements.guestContinue = document.getElementById('guest-continue');
     elements.fileViewerOverlay = document.getElementById('file-viewer-overlay');
-    elements.fileViewerCode = document.getElementById('file-viewer-code');
-    elements.fileViewerFilename = document.getElementById('file-viewer-filename');
+    fileViewer.initialize();
     elements.settingsModal = document.getElementById('settings-modal-overlay');
     elements.subscriptionModal = document.getElementById('subscription-modal-overlay');
     elements.subscriptionCloseBtn = document.getElementById('subscription-close-btn');
@@ -4488,6 +4490,7 @@ async function applyTheme(themeSettings) {
         document.documentElement.setAttribute('data-theme', 'light');
         document.documentElement.style.setProperty('--app-font-family', FONT_MAP['system']);
         reloadCanvasDrawerPreview();
+        fileViewer.reloadForTheme();
         return;
     };
 
@@ -4500,6 +4503,7 @@ async function applyTheme(themeSettings) {
     const fontFamily = FONT_MAP[font] || FONT_MAP['system'];
     document.documentElement.style.setProperty('--app-font-family', fontFamily);
     reloadCanvasDrawerPreview();
+    fileViewer.reloadForTheme();
 
     if (font && font !== 'system') {
         try {
@@ -5330,25 +5334,6 @@ async function clearCacheAndReload() {
     }
 }
 
-function isPlainTextFile(filename) {
-    const plainTextExtensions = [
-        'txt', 'md', 'markdown', 'js', 'ts', 'jsx', 'tsx', 'py', 'java',
-        'c', 'cpp', 'h', 'cs', 'php', 'rb', 'go', 'rs', 'swift', 'kt',
-        'scala', 'dart', 'r', 'm', 'sh', 'bat', 'ps1', 'css', 'html', 'csv',
-        'xml', 'json', 'yaml', 'yml', 'sql', 'log', 'ini', 'toml', 'env',
-        'gpu', 'cpu', 'cfg', 'conf', 'config', 'properties', 'gradle',
-        'gitignore', 'gitkeep', 'gitattributes', 'gitmodules', 'dockerignore',
-        'npmrc', 'yarnrc', 'pnpmrc', 'editorconfig', 'babelrc', 'eslintrc',
-        'prettierrc', 'stylelintrc', 'postcssrc', 'lock', 'tf', 'tfvars',
-        'hcl', 'graphql', 'gql', 'vue', 'svelte', 'astro', 'lua', 'coffee',
-        'pl', 'pm', 'erl', 'ex', 'exs', 'hs', 'clj', 'cljs', 'edn', 'tcl',
-        'groovy', 'vb', 'vbs', 'cmd', 'psm1', 'plist', 'tsv', 'diff', 'patch',
-        'ignore', 'xcconfig', 'pbxproj', 'storyboard', 'xib', 'strings', 'entitlements',
-        'mobileconfig', 'modulemap', 'podspec', 'mm', 'metal', 'aidl'
-    ];
-    const extension = filename.split('.').pop()?.toLowerCase();
-    return extension ? plainTextExtensions.includes(extension) : false;
-}
 
 function dismissKeyboard() {
     const active = document.activeElement;
@@ -11361,6 +11346,8 @@ async function callValidationEndpoint(apiKey, model) {
 
 async function loadChat(chatId) {
     closeCanvasDrawer(false, { routeHandled: true });
+    if (fileViewer.isOpen()) fileViewer.hide({ animated: false });
+    if (currentChatId !== chatId) resetSideloadingWidth();
     ensureInlineEditModeClosed();
 
     if (currentChatId && currentChatId.startsWith('temp_') && currentChatId !== chatId) {
@@ -11692,6 +11679,8 @@ function showEmptyState(forceLanguage = null) {
 
 async function startNewChat(skipProcessingCheck = false) {
     closeCanvasDrawer(false, { routeHandled: true });
+    if (fileViewer.isOpen()) fileViewer.hide({ animated: false });
+    resetSideloadingWidth();
     ensureInlineEditModeClosed();
 
     if (currentChatId && currentChatId.startsWith('temp_') && chats[currentChatId]?.messages.length === 0) {
@@ -13048,9 +13037,8 @@ function renderMessageContentNow(element, content, citations, isFinalRender, opt
                 fileChip.appendChild(fileIcon);
                 fileChip.appendChild(fileName);
                 fileChip.dataset.filename = part.filename;
-                fileChip.addEventListener('click', () => {
-                    showFileViewer(part.filename, part.content, part);
-                });
+                fileChip.__fileViewerPart = part;
+                fileChip.addEventListener('click', () => fileViewer.open(part, fileChip));
                 element.appendChild(fileChip);
             }
         });
@@ -18886,13 +18874,7 @@ async function sendMessage() {
             if (!hasText && imageParts.length === 0 && !allowEmpty) {
                 continue;
             }
-            userContent.push({
-                type: 'file',
-                filename: attachment.file.name,
-                content: fileContent,
-                contentHash: attachment.contentHash || null,
-                allowEmpty: attachment.allowEmpty === true
-            });
+            userContent.push(createFilePart(attachment));
 
             if (imageParts.length === 0 && shouldAttachAllImagesForContent(fileContent)) {
                 const hashes = collectAllCidHashesFromText(fileContent);
@@ -19211,6 +19193,7 @@ function cloneMessageParts(parts) {
     return parts.map(part => {
         if (part && typeof part === 'object') {
             const cloned = { ...part };
+            if (part.type === 'file') inheritPreviewFile(part, cloned);
             if (part.image_url && typeof part.image_url === 'object') {
                 cloned.image_url = { ...part.image_url };
             }
@@ -20673,25 +20656,32 @@ function renderModelMenu() {
 }
 
 
-// 文件查看器函数
-function detectViewerType(filename, content) {
-    const extension = filename.split('.').pop().toLowerCase();
-    const imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp'];
+let fileViewerBackCleanup = null;
+const fileViewer = createFileViewer({
+    data: viewerData,
+    loadScript,
+    getCurrentChatId: () => currentChatId,
+    getToastMessage,
+    showToast,
+    mathRenderer,
+    normalizeMarkdownForRendering: content => mathRenderer.preprocessMarkdown(content),
+    ensurePlaintextHighlightLanguage,
+    buildCopyTextFromContent,
+    clearTextSelection: () => window.getSelection()?.removeAllRanges(),
+    showImageModal,
+    onOpen() {
+        if (!fileViewerBackCleanup) fileViewerBackCleanup = registerOverlayBackHandler(hideFileViewerUI);
+    },
+    onHide() {
+        fileViewerBackCleanup?.();
+        fileViewerBackCleanup = null;
+    }
+});
 
-    if (content.startsWith('data:image/')) {
-        return 'image';
-    }
-    if (imageExtensions.includes(extension)) {
-        return 'image';
-    }
-    if (isPlainTextFile(filename)) {
-        return 'code';
-    }
-
-    return 'rich_text';
+function hideFileViewerUI() {
+    fileViewer.hide();
 }
 
-let fileViewerBackCleanup = null;
 let imageViewerBackCleanup = null;
 
 function registerOverlayBackHandler(onBack) {
@@ -20739,238 +20729,6 @@ function registerOverlayBackHandler(onBack) {
     return cleanup;
 }
 
-function unregisterFileViewerLinkHandler() {
-    if (typeof removeFileViewerLinkHandler === 'function') {
-        removeFileViewerLinkHandler();
-        removeFileViewerLinkHandler = null;
-    }
-}
-
-function normalizeFileViewerAnchorTarget(rawHref) {
-    if (!rawHref) return null;
-    let href = rawHref.trim();
-    if (!href) return null;
-
-    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href) || href.startsWith('//')) {
-        return null;
-    }
-
-    if (href.startsWith('#')) {
-        href = href.slice(1);
-    }
-
-    if (!href || href.includes('/')) {
-        return null;
-    }
-
-    try {
-        return decodeURIComponent(href);
-    } catch (_) {
-        return href;
-    }
-}
-
-function registerFileViewerLinkHandler(container) {
-    unregisterFileViewerLinkHandler();
-    if (!container) return;
-
-    const handler = (event) => {
-        const anchor = event.target.closest('a');
-        if (!anchor) return;
-        const href = anchor.getAttribute('href');
-        const targetId = normalizeFileViewerAnchorTarget(href);
-        if (!targetId) return;
-        event.preventDefault();
-
-        const escapedId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(targetId) : targetId.replace(/"/g, '\\"');
-        const selector = `[id="${escapedId}"], a[name="${escapedId}"]`;
-        const target = container.querySelector(selector);
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
-    container.addEventListener('click', handler);
-    removeFileViewerLinkHandler = () => container.removeEventListener('click', handler);
-}
-
-function showFileViewer(filename, content, meta = null) {
-    const viewerModal = document.getElementById('file-viewer');
-    const viewerModalContent = viewerModal?.querySelector('.modal-content') || null;
-    const codeContainer = document.getElementById('file-viewer-code-container');
-    const textContainer = document.getElementById('file-viewer-text-container');
-    const codeElement = document.getElementById('file-viewer-code');
-
-    // 每次打开时先清空和隐藏
-    codeContainer.style.display = 'none';
-    textContainer.style.display = 'none';
-    textContainer.innerHTML = '';
-    codeElement.textContent = '';
-    
-    textContainer.scrollTop = 0;
-    textContainer.scrollLeft = 0;
-    codeContainer.scrollTop = 0;
-    codeContainer.scrollLeft = 0;
-    if (viewerModalContent) {
-        viewerModalContent.scrollTop = 0;
-        viewerModalContent.scrollLeft = 0;
-    }
-    if (viewerModal) {
-        viewerModal.scrollTop = 0;
-        viewerModal.scrollLeft = 0;
-    }
-    elements.fileViewerFilename.textContent = filename;
-    unregisterFileViewerLinkHandler();
-
-    const extension = filename?.split('.').pop()?.toLowerCase();
-    const isPdf = extension === 'pdf';
-    const isEmptyContent = !(content || '').trim();
-    if (isPdf && meta?.allowEmpty === true && isEmptyContent) {
-        content = getToastMessage('fileManagement.pdfScanVersion');
-    }
-
-    const viewerType = detectViewerType(filename, content);
-
-    switch (viewerType) {
-        case 'image':
-            textContainer.style.display = 'block';
-            textContainer.style.textAlign = 'center';
-            const img = document.createElement('img');
-            img.src = content;
-            img.alt = filename;
-            img.style.maxWidth = '100%';
-            img.style.maxHeight = '60vh';
-            img.style.objectFit = 'contain';
-            img.style.borderRadius = '8px';
-            textContainer.appendChild(img);
-            break;
-
-        case 'code':
-            codeContainer.style.display = 'block';
-            codeElement.textContent = content;
-            setTimeout(() => {
-                try {
-                    ensurePlaintextHighlightLanguage();
-                    hljs.highlightElement(codeElement);
-                } catch (error) {
-                    console.error(`${getToastMessage('console.codeHighlightFailed')}:`, error);
-                }
-            }, 50);
-            break;
-
-        case 'rich_text':
-        default:
-            textContainer.style.display = 'block';
-            textContainer.style.textAlign = 'left';
-            try {
-                let htmlToRender = content;
-                // 先排除公式和行内代码，避免把 $a<b>c$ 中的 <b> 误判为 HTML。
-                let formatProbe = content;
-                if (content.includes('<') && MathRenderer.containsMath(content)) {
-                    const { text } = protectMarkdownMathPlaceholders(content);
-                    formatProbe = text.replace(/(`+)[^\n]*?\1/g, '');
-                }
-                const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(formatProbe);
-                if (!looksLikeHtml) {
-                    installCjkFriendlyEmphasis(window.marked);
-                    const normalizedMarkdown = mathRenderer.preprocessMarkdown(content);
-                    const mathProtection = protectMarkdownMathPlaceholders(normalizedMarkdown, {
-                        normalizeMath: value => mathRenderer.normalizeDelimited(value)
-                    });
-                    htmlToRender = mathProtection.restore(
-                        parseMarkdownWithInlineMath(window.marked, mathProtection.text, { breaks: true }),
-                        { escapeHtml: true }
-                    );
-                }
-
-                const sanitizedHtml = DOMPurify.sanitize(htmlToRender, {
-                    ADD_TAGS: ['img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'p', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'em', 'br', 'pre', 'code'],
-                    ADD_ATTR: ['class', 'style', 'src', 'alt', 'data-cid']
-                });
-
-                const tempContainer = document.createElement('div');
-                tempContainer.innerHTML = sanitizedHtml;
-                tempContainer.querySelectorAll('img').forEach(img => {
-                    const src = img.getAttribute('src') || '';
-                    if (src.startsWith('cid:')) {
-                        img.setAttribute('data-cid', src.slice(4));
-                        img.setAttribute('src', '');
-                        img.classList.add('cid-image-placeholder');
-                    }
-                });
-                textContainer.innerHTML = tempContainer.innerHTML;
-
-                // 使用数组避免在迭代时修改DOM导致的问题
-                const tables = Array.from(textContainer.querySelectorAll('table'));
-                tables.forEach(table => {
-                    if (table.parentNode && !table.parentNode.classList.contains('table-wrapper')) {
-                        const wrapper = document.createElement('div');
-                        wrapper.className = 'table-wrapper';
-                        table.parentNode.insertBefore(wrapper, table);
-                        wrapper.appendChild(table);
-                    }
-                });
-                registerFileViewerLinkHandler(textContainer);
-                scheduleCidImageHydration(textContainer);
-                mathRenderer.renderElement(textContainer, true);
-            } catch (error) {
-                console.error(`${getToastMessage('console.richTextRenderFailed')}:`, error);
-                textContainer.textContent = content;
-                unregisterFileViewerLinkHandler();
-            }
-            break;
-    }
-
-    if (fileViewerBackCleanup) {
-        fileViewerBackCleanup();
-        fileViewerBackCleanup = null;
-    }
-    fileViewerBackCleanup = registerOverlayBackHandler(() => hideFileViewerUI());
-    elements.fileViewerOverlay.classList.add('visible');
-}
-
-function hideFileViewerUI() {
-    elements.fileViewerOverlay.classList.remove('visible');
-    if (fileViewerBackCleanup) {
-        const cleanup = fileViewerBackCleanup;
-        fileViewerBackCleanup = null;
-        cleanup();
-    }
-    unregisterFileViewerLinkHandler();
-
-    const viewerModal = document.getElementById('file-viewer');
-    const viewerModalContent = viewerModal?.querySelector('.modal-content') || null;
-    const textContainer = document.getElementById('file-viewer-text-container');
-    const codeContainer = document.getElementById('file-viewer-code-container');
-    if (viewerModalContent) {
-        viewerModalContent.scrollTop = 0;
-        viewerModalContent.scrollLeft = 0;
-    }
-    if (viewerModal) {
-        viewerModal.scrollTop = 0;
-        viewerModal.scrollLeft = 0;
-    }
-    if (textContainer) {
-        textContainer.scrollTop = 0;
-        textContainer.scrollLeft = 0;
-    }
-    if (codeContainer) {
-        codeContainer.scrollTop = 0;
-        codeContainer.scrollLeft = 0;
-    }
-
-    const preElement = elements.fileViewerCode.parentNode;
-    if (preElement) {
-        preElement.removeChild(elements.fileViewerCode);
-
-        const newCodeElement = document.createElement('code');
-        newCodeElement.id = 'file-viewer-code';
-        newCodeElement.className = 'hljs';
-        preElement.appendChild(newCodeElement);
-
-        elements.fileViewerCode = newCodeElement;
-    }
-}
 
 function closeImageViewerIfOpen() {
     const imageModal = document.getElementById('image-viewer-modal');
@@ -20991,17 +20749,11 @@ function closeImageViewerIfOpen() {
     return false;
 }
 
-function closeFileViewerIfOpen() {
-    if (elements.fileViewerOverlay?.classList.contains('visible')) {
-        hideFileViewerUI();
-        return true;
-    }
-    return false;
-}
 
 function setupPreviewerShortcuts() {
     document.addEventListener('lab:canvas-drawer-opened', dismissKeyboardForCanvasDrawerOpen);
     document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.isComposing) return;
         if (!['Escape', 'Esc', 'ArrowLeft', 'Backspace'].includes(e.key)) return;
         if (isCanvasDrawerOpen() && ['Escape', 'Esc'].includes(e.key)) {
             closeCanvasDrawer(true, { routeHandled: true });
@@ -21009,7 +20761,7 @@ function setupPreviewerShortcuts() {
             e.stopPropagation();
             return;
         }
-        const closed = closeImageViewerIfOpen() || closeFileViewerIfOpen();
+        const closed = closeImageViewerIfOpen() || (['Escape', 'Esc'].includes(e.key) && fileViewer.closeIfOpen());
         if (closed) {
             e.preventDefault();
             e.stopPropagation();
@@ -22625,25 +22377,6 @@ function setupEventListeners() {
 
     });
 
-    document.getElementById('file-viewer-close').addEventListener('click', () => {
-        hideFileViewerUI();
-    });
-
-    document.getElementById('copy-file-content').addEventListener('click', function () {
-        const textContainer = document.getElementById('file-viewer-text-container');
-        const codeContainer = document.getElementById('file-viewer-code-container');
-        let textToCopy = '';
-
-        if (textContainer && textContainer.style.display !== 'none') {
-            textToCopy = buildCopyTextFromContent(textContainer);
-        } else if (codeContainer && codeContainer.style.display !== 'none' && elements.fileViewerCode) {
-            textToCopy = elements.fileViewerCode.textContent || '';
-        }
-
-        navigator.clipboard.writeText(textToCopy).then(() => {
-            showToast(getToastMessage('toast.contentCopied'), 'success');
-        });
-    });
 
     // 设置按钮的点击事件
     elements.settingsBtn.addEventListener('click', () => {
@@ -25802,14 +25535,6 @@ async function initialize() {
         if (elements.apiKeyTwoInput) {
             elements.apiKeyTwoInput.addEventListener('input', () => {
                 elements.apiKeyTwoInput.classList.remove('error');
-            });
-        }
-        const overlay = document.getElementById('file-viewer-overlay');
-        if (overlay) {
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) {
-                    hideFileViewerUI();
-                }
             });
         }
 

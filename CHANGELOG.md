@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Split view for message attachments
+
+- Synced the main app’s resizable preview panel with the public Canvas layout. Open attachments from sent messages while keeping the chat usable. At 720 px and below the preview fills the screen.
+- Render PDF pages, DOCX documents, PPTX slides, XLSX and XLS workbooks and CSV tables locally. The viewer supports switching between attachments, copying text and downloading the available file.
+- Keep original documents in memory with their message objects. When the original is unavailable or cannot be displayed, show the extracted content if available. The public request format and chat storage are unchanged.
+
 ## Unreleased — Text selection in streaming replies
 
 - Connected chat updates and final rendering to the existing selection guard. It restores selection direction, keeps endpoints in neighboring messages and distinguishes repeated KaTeX formulas by occurrence. Recovery is best effort when the underlying text changes.

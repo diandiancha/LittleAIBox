@@ -194,18 +194,6 @@ html[data-theme='dark'] .auth-container {
     box-shadow: var(--auth-shadow);
 }
 
-html[data-theme='dark'] #file-viewer .modal-header {
-    background: var(--chat-bg);
-}
-
-html[data-theme='dark'] #file-viewer .modal-content {
-    background: var(--main-bg);
-}
-
-html[data-theme='dark'] #file-viewer-close:hover {
-    background-color: var(--hover-bg);
-}
-
 html[data-theme='dark'] #file-viewer-code,
 html[data-theme='dark'] #file-viewer-code-container>code {
     color: #c5d4e4 !important;
@@ -7553,139 +7541,6 @@ body.sidebar-open #sidebar-overlay {
     pointer-events: auto;
 }
 
-/**
- * =============================================================================
- * 文件查看器 (File Viewer)
- * =============================================================================
- */
-
-#file-viewer.modal {
-    max-width: 650px;
-    max-height: 81vh;
-}
-
-#file-viewer .modal-header {
-    padding: 12px 20px;
-    background: #f8f9fa;
-    border-bottom: 1px solid var(--border-color);
-}
-
-#file-viewer-filename {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text-color);
-}
-
-.file-viewer-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-#file-viewer-close {
-    background: none;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    color: var(--icon-color);
-    padding: 6px;
-    border-radius: 4px;
-    transition: background-color 0.2s;
-}
-
-#file-viewer-close:hover {
-    background-color: #e0e0e0;
-}
-
-#copy-file-content {
-    background: var(--accent-color);
-    color: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: background-color 0.2s;
-}
-
-#copy-file-content svg {
-    width: 14px;
-    height: 14px;
-    fill: white;
-}
-
-#file-viewer .modal-content {
-    padding: 0;
-    background: #f5f5f5;
-    display: flex;
-    flex-direction: column;
-}
-
-#file-viewer-code-container,
-#file-viewer-text-container {
-    flex-grow: 1;
-    overflow: auto;
-    padding: 20px;
-}
-
-#file-viewer-code-container>code {
-    display: block;
-    white-space: pre;
-    background: transparent !important;
-    color: #2d3748 !important;
-    font-size: 14px;
-    line-height: 1.5;
-    padding-bottom: 20px;
-}
-
-#file-viewer-text-container {
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    font-family: var(--app-font-family);
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--text-color);
-}
-
-#file-viewer-text-container pre {
-    padding: 0;
-    background: transparent !important;
-}
-
-#file-viewer-text-container .table-wrapper {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
-#file-viewer-text-container .table-wrapper table {
-    min-width: 600px;
-}
-
-#file-viewer-text-container .table-wrapper th,
-#file-viewer-text-container .table-wrapper td {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border-color);
-    vertical-align: top;
-}
-
-#file-viewer-text-container .table-wrapper thead th {
-    position: sticky;
-    top: 0;
-}
-
-#file-viewer-text-container .table-wrapper tbody tr:nth-of-type(even) {
-    background-color: #fcfcfd;
-}
-
-#file-viewer-text-container .table-wrapper tbody tr:hover {
-    background-color: var(--hover-bg);
-}
-
-#file-viewer-text-container .table-wrapper tbody tr:last-child td {
-    border-bottom: none;
-}
 
 
 /**
@@ -9070,11 +8925,6 @@ html.native-safe-area-applied .image-viewer-modal .modal-header {
     padding-top: 16px;
 }
 
-html.native-safe-area-applied #file-viewer .modal-header {
-    padding-top: 16px;
-}
-
-html.native-safe-area-applied #file-viewer .modal-footer,
 html.native-safe-area-applied .image-viewer-modal .modal-footer {
     padding-bottom: 16px;
 }

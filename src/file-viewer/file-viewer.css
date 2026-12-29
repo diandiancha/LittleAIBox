@@ -1,0 +1,422 @@
+/* The public Canvas panel uses the same controller, with an older header. */
+#file-viewer {
+    --ui-font-description: 14px;
+    --ui-leading-description: 1.5;
+    --ui-text-description: var(--secondary-text-color);
+    --ui-weight-description: 400;
+    --ui-tracking-description: normal;
+    --ui-font-button: 14px;
+    --ui-weight-button: 500;
+    --ui-leading-button: 1.4;
+    --ui-tracking-button: normal;
+    --ui-focus-offset: 2px;
+    --ui-button-height: 40px;
+    --code-font-size: 14px;
+    --ui-weight-code: 400;
+    --code-line-height: 1.5;
+    --ui-tracking-body: normal;
+    --ui-font-reading: 16px;
+    --ui-leading-body: 1.6;
+    --ui-text-body: var(--text-color);
+    --ui-weight-body: 400;
+}
+
+#file-viewer .sideloading-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "title actions trailing";
+    align-items: center;
+    gap: 0 16px;
+    min-height: 60px;
+    padding: 10px 14px 10px 20px;
+}
+
+#file-viewer .sideloading-title {
+    grid-area: title;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+#file-viewer .sideloading-title-text {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+#file-viewer .sideloading-actions {
+    grid-area: actions;
+    gap: 4px;
+}
+
+.sideloading-trailing {
+    grid-area: trailing;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-left: 13px;
+}
+
+.sideloading-trailing::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1px;
+    height: 18px;
+    background: #e5e7eb;
+    transform: translateY(-50%);
+}
+
+.sideloading-group {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+}
+
+.sideloading-pager .sideloading-action {
+    width: 30px;
+}
+
+html[data-theme='dark'] .sideloading-trailing::before {
+    background: var(--border-color);
+}
+
+html[data-theme='dark'] #file-viewer .file-viewer-content {
+    --file-viewer-code-bg: var(--main-bg);
+}
+
+@media (max-width: 720px) {
+    #file-viewer .sideloading-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "title trailing"
+            "actions actions";
+        column-gap: 8px;
+        row-gap: 0;
+        min-height: 0;
+        padding: 4px 6px 0 16px;
+    }
+
+    #file-viewer .sideloading-title {
+        min-height: 44px;
+        gap: 8px;
+    }
+
+    #file-viewer .sideloading-trailing {
+        padding-left: 0;
+    }
+
+    #file-viewer .sideloading-trailing::before {
+        display: none;
+    }
+
+    #file-viewer .sideloading-actions {
+        width: calc(100% + 22px);
+        max-width: none;
+        margin: 0 -6px 0 -16px;
+        padding: 6px 10px 8px 10px;
+        border-top: 1px solid var(--border-color);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    #file-viewer .sideloading-actions::-webkit-scrollbar {
+        display: none;
+    }
+
+    #file-viewer .sideloading-action {
+        width: 40px;
+        height: 36px;
+        border-radius: 10px;
+    }
+
+    #file-viewer .sideloading-trailing .sideloading-action {
+        width: var(--ui-button-height);
+        height: var(--ui-button-height);
+        border-radius: 999px;
+    }
+
+    #file-viewer .sideloading-pager .sideloading-action {
+        width: 36px;
+    }
+}
+
+/* Overlaps the content top instead of taking layout space, so showing or
+   hiding the bar does not move the content. */
+.file-viewer-loader {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: 0 0 3px;
+    margin-bottom: -3px;
+    pointer-events: none;
+}
+
+/* Full-panel states (load error, empty file): centred icon, message, action. */
+#file-viewer-text-container .file-viewer-state {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 40px 24px 56px;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: normal;
+}
+
+.file-viewer-state-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--hover-bg);
+    color: var(--secondary-text-color);
+}
+
+.file-viewer-state-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.file-viewer-error .file-viewer-state-icon {
+    background: color-mix(in srgb, #e5484d 12%, transparent);
+    color: #e5484d;
+}
+
+.file-viewer-state-message {
+    margin: 0;
+    max-width: 320px;
+    font-size: var(--ui-font-description);
+    line-height: var(--ui-leading-description);
+    color: var(--ui-text-description);
+    font-weight: var(--ui-weight-description);
+    letter-spacing: var(--ui-tracking-description);
+}
+
+#file-viewer-text-container img.file-viewer-image {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: zoom-in;
+}
+
+/* CID images that load later keep a box so lazy loading has a position to observe. */
+#file-viewer-text-container img.cid-image-placeholder[src=""] {
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 6px;
+    background: var(--border-color);
+}
+
+#file-viewer-text-container img.pdf-page-image[src=""] {
+    aspect-ratio: 210 / 297;
+}
+
+#file-viewer-text-container img.file-viewer-image-failed {
+    min-width: 48px;
+    min-height: 48px;
+    border: 1px dashed var(--border-color);
+    border-radius: 6px;
+    background: transparent;
+}
+
+#file-viewer.is-file-loading :is(#file-viewer-code-container, #file-viewer-text-container) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.file-viewer-retry {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 7px 16px 7px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--main-bg);
+    color: var(--text-color);
+    font-family: var(--app-font-family);
+    font-size: var(--ui-font-button);
+    font-weight: var(--ui-weight-button);
+    line-height: var(--ui-leading-button);
+    letter-spacing: var(--ui-tracking-button);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.file-viewer-retry svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.file-viewer-retry:hover {
+    background: var(--hover-bg);
+}
+
+.file-viewer-retry:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+#file-viewer .file-viewer-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    --file-viewer-code-bg: #f5f5f5;
+    background: var(--file-viewer-code-bg);
+    display: flex;
+    flex-direction: column;
+}
+
+#file-viewer-code-container,
+#file-viewer-text-container {
+    display: none;
+    flex-grow: 1;
+    overflow: auto;
+    padding: 20px;
+}
+
+#file-viewer-text-container {
+    padding: 24px max(28px, calc((100% - 880px) / 2)) 32px;
+}
+
+#file-viewer-code-container {
+    grid-template-columns: auto minmax(0, max-content);
+    align-items: start;
+    justify-content: start;
+    min-height: 0;
+    margin: 0;
+    padding: 0.75rem 2rem 0.75rem 0.5rem;
+    font-size: var(--code-font-size);
+    font-weight: var(--ui-weight-code);
+    line-height: var(--code-line-height);
+    letter-spacing: var(--ui-tracking-body);
+    white-space: pre;
+    overscroll-behavior: contain;
+}
+
+.file-viewer-code-line-numbers {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 2.25rem;
+    padding-right: 1rem;
+    box-shadow:
+        -2rem 0 0 var(--file-viewer-code-bg),
+        1rem 0 0 var(--file-viewer-code-bg);
+    background: var(--file-viewer-code-bg);
+    color: var(--secondary-text-color);
+    text-align: right;
+    white-space: pre;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+@media (max-width: 720px) {
+    #file-viewer-code-container {
+        padding: 0.75rem 1rem 0.75rem 0.25rem;
+    }
+
+    #file-viewer-text-container {
+        padding: 16px 16px 28px;
+    }
+}
+
+#file-viewer-code-container>code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    white-space: pre;
+    background: transparent !important;
+    color: #2d3748 !important;
+    font-size: var(--code-font-size);
+    font-weight: var(--ui-weight-code);
+    line-height: var(--code-line-height);
+    padding: 0 0 20px 1rem;
+    overflow: visible;
+}
+
+#file-viewer-text-container {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: var(--app-font-family);
+    font-size: var(--ui-font-reading);
+    line-height: var(--ui-leading-body);
+    color: var(--ui-text-body);
+    font-weight: var(--ui-weight-body);
+    letter-spacing: var(--ui-tracking-body);
+}
+
+/* Rendered Markdown/HTML: newlines between tags must not become blank lines. */
+#file-viewer-text-container.is-rich-text {
+    white-space: normal;
+}
+
+/* Touch devices: the viewer scrolls without visible scrollbars (the original
+   preview frame applies the same rule inside its own document). */
+@media (hover: none),
+(pointer: coarse) {
+    #file-viewer :is(#file-viewer-code-container, #file-viewer-text-container, .table-wrapper, pre) {
+        scrollbar-width: none;
+    }
+
+    #file-viewer :is(#file-viewer-code-container, #file-viewer-text-container, .table-wrapper, pre)::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+#file-viewer-text-container pre {
+    padding: 0;
+    background: transparent !important;
+}
+
+#file-viewer-text-container .table-wrapper {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+#file-viewer-text-container .table-wrapper table {
+    min-width: 600px;
+}
+
+#file-viewer-text-container .table-wrapper th,
+#file-viewer-text-container .table-wrapper td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+}
+
+#file-viewer-text-container .table-wrapper thead th {
+    position: sticky;
+    top: 0;
+}
+
+#file-viewer-text-container .table-wrapper tbody tr:nth-of-type(even) {
+    background-color: #fcfcfd;
+}
+
+#file-viewer-text-container .table-wrapper tbody tr:hover {
+    background-color: var(--hover-bg);
+}
+
+#file-viewer-text-container .table-wrapper tbody tr:last-child td {
+    border-bottom: none;
+}

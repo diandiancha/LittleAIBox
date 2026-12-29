@@ -106,7 +106,8 @@ LittleAIBox es perfecto para:
 - **Documentos de Office**: Analiza archivos Word (.docx), PDF, Excel (.xlsx, .xls, .csv) y **PowerPoint (.pptx)** directamente en el navegador
 - **Medios Enriquecidos**: Soporte para imágenes y archivos Markdown
 - **Archivos de Texto Plano**: Soporte para varios formatos de archivos de texto
-- **Visor de Archivos**: Visor de archivos integrado con resaltado de sintaxis para archivos de código, vista previa de imágenes y renderizado de texto enriquecido
+- **Visor de archivos** — Abre un adjunto de un mensaje enviado para verlo a la derecha del chat. Arrastra el separador para ajustar el ancho. En pantallas de hasta 720 px, el visor ocupa toda la pantalla.
+  - Admite PDF, DOCX, PPTX, XLSX, XLS y CSV, además de código resaltado, imágenes y texto enriquecido. El original se mantiene en memoria. Al recargar la página o si falla la vista previa, se muestra el contenido extraído disponible.
 - **Cero Subidas Requeridas**: Todo el procesamiento de archivos ocurre en el cliente para máxima privacidad
 
 ### 🔐 **Diseño Priorizando Privacidad**

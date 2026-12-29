@@ -101,6 +101,7 @@ LittleAIBox/
 │   ├── mathrender/        # Formula preprocessing and rendering
 │   ├── keyboard/          # Native/browser drivers and chat adapter
 │   ├── file-parsers/      # Document readers and parse lifecycle
+│   ├── file-viewer/       # Sent attachment previews and extracted content
 │   ├── worker-parsers/    # Parser Workers
 │   ├── floating-timeline.js # Floating timeline navigation
 │   ├── style.css          # Global styles

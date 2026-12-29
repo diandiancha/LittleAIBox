@@ -183,6 +183,9 @@
         "medium": "中等"
     },
     "fileManagement": {
+        "fileEmpty": "此檔案沒有可顯示的內容。",
+        "originalPreviewUnavailable": "原始檔案無法使用，以下顯示已儲存的擷取內容。",
+        "originalPreviewFailed": "無法顯示原始排版，以下顯示已儲存的擷取內容。",
         "deleteSelected": "刪除選取",
         "pageNumber": "第 {number} 頁",
         "pageParseFailed": "解析第 {number} 頁失敗",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "下載成功",
         "canvasModeOn": "畫布模式已開啟",
         "canvasModeOff": "畫布模式已關閉",
         "exportInProgress": "正在進行匯出操作，\n請勿操作頁面",
