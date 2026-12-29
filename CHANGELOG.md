@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Text selection in streaming replies
+
+- Connected chat updates and final rendering to the existing selection guard. It restores selection direction, keeps endpoints in neighboring messages and distinguishes repeated KaTeX formulas by occurrence. Recovery is best effort when the underlying text changes.
+- Synced drag selection and edge scrolling from the main app. The chat viewport scrolls in the drag direction and stops on release, touch cancellation or loss of window focus.
+- Preserve the chat scroll position during selection restoration and give new user gestures priority. Reuse the public runtime’s frame queue so a pending partial reply cannot replace the final answer.
+
 ## Unreleased — Markdown emphasis and formulas
 
 - Synced the CJK emphasis and math protection modules from the main app. Nested emphasis can span inline code without treating its asterisks as delimiters.

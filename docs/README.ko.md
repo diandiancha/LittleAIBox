@@ -136,6 +136,7 @@ LittleAIBox는 다음 사용자에게 완벽합니다:
 - **Canvas 작업 공간**: 스트리밍 카드, 소스 보기·편집·복사와 HTML·Markdown·SVG·React/Vue 컴포넌트·p5·Markmap의 분리된 미리보기. 데스크톱 분할 화면과 모바일 서랍을 지원합니다. 다른 언어는 소스 보기와 강조 표시이며 임의 언어 실행 환경은 아닙니다. 생성에는 `context_mode: "canvas"`와 `<canvasmode type="…" title="…">…</canvasmode>` 응답을 지원하는 백엔드가 필요합니다.
 - **스트림 속도 조절**: 전체 프로젝트의 기존 페이서를 재사용하여 지원 모델의 텍스트 도착과 큐 적체에 따라 출력 속도를 조절하고, 다른 모델의 폴백 타이핑 경로는 유지
 - **리치 콘텐츠 증분 갱신**: 전체 프로젝트의 DOM 갱신 및 수식 상태 헬퍼를 재사용하여 콘텐츠를 추가하고 재사용 가능한 렌더링 노드를 유지하며, 영역 재구성 후 같은 수식의 가로 스크롤을 복원
+- **응답 생성 중 텍스트 선택** — 텍스트를 선택해도 응답 생성은 계속됩니다. Markdown을 다시 표시할 때 선택한 텍스트와 선택 방향을 가능한 한 유지합니다. 채팅 영역의 위쪽이나 아래쪽 가장자리로 드래그하면 스크롤됩니다.
 
 ### 🛠️ **고급 AI 기능**
 - **다양한 상호작용 모드**：
@@ -514,6 +515,8 @@ LittleAIBox/
 │   ├── main.js            # 메인 애플리케이션 로직
 │   ├── stream-pacer.js    # 전체 프로젝트에서 가져온 적응형 출력 페이서
 │   ├── stream-text-update.js # 증분 DOM 갱신 계획 및 반영
+│   ├── stream-selection-guard.js # 메시지 갱신 시 텍스트 선택 복원
+│   ├── scroll/chat-text-selection.js # 드래그 선택 및 가장자리 스크롤
 │   ├── api-config.js      # API 설정
 │   ├── auth-oauth.js     # OAuth 인증 (Google, GitHub)
 │   ├── auth-template.js  # 인증 UI 템플릿

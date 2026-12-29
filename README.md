@@ -139,6 +139,7 @@ These screenshots illustrate earlier interface versions; individual controls may
 - **Canvas Workbench**: Streamed artifact cards, source editing/copy and isolated previews for HTML, Markdown, SVG, React/Vue components, p5 and Markmap; desktop split view and a mobile drawer. Other language types provide source viewing/highlighting, not arbitrary-language execution. Generation requires a compatible backend using `context_mode: "canvas"` and `<canvasmode type="…" title="…">…</canvasmode>` responses.
 - **Stream Pacing**: Reuses the complete project's pacer to adjust output to text arrivals and queue length for supported model families, with fallback typing for other models
 - **Incremental Rich Content**: Reuses the complete project's DOM update and formula-state helpers to append content, retain reusable rendered nodes and restore matching formulas' horizontal scroll after region replacement
+- **Selecting text while a reply streams** — Select text without pausing the reply. The renderer restores matching text and selection direction after Markdown updates. Drag toward the top or bottom of the chat to scroll.
 
 ### 🛠️ **Advanced AI Features**
 - **Multiple Interaction Modes**: 
@@ -548,6 +549,8 @@ LittleAIBox/
 │   ├── stream-image-runtime.js  # Stream image handling
 │   ├── stream-pacer.js         # Adaptive stream pacing copied from the complete project
 │   ├── stream-text-update.js   # Incremental DOM update planning and commits
+│   ├── stream-selection-guard.js # Selection recovery during message updates
+│   ├── scroll/chat-text-selection.js # Drag selection and edge scrolling
 │   ├── sync-queue.js            # Offline retry/sync queue
 │   ├── router.js                # Client-side routing
 │   ├── sw-custom.js             # Service worker logic
