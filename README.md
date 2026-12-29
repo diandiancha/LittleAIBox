@@ -129,13 +129,13 @@ These screenshots illustrate earlier interface versions; individual controls may
 
 ### 💬 **Advanced Markdown Rendering**
 - **Code Highlighting**: Bundled highlight.js support for common programming languages
-- **Mathematical Expressions**: Beautiful math rendering with KaTeX
+- **KaTeX formulas** — In chat, Markdown-based rich document previews and Markdown Canvas, a single backtick pair containing only a complete inline formula such as `` `$C$` `` renders as math. Use double backticks or a fenced code block to show the source.
 - **Diagrams**: Interactive Mermaid diagram support with PNG/SVG export
 - **Data Visualization**: Vega-Lite chart rendering with interactive charts and PNG export
 - **Mindmap Rendering**: Markmap-based mindmap rendering and preview for structured markdown content
 - **Chart Export**: Download generated charts (Mermaid diagrams and Vega-Lite visualizations) as PNG or SVG files
 - **GitHub Flavored Markdown**: Full GFM support with syntax highlighting
-- **CJK Emphasis Compatibility**: Reuses the complete project's Marked extension for supported bold/italic boundaries next to CJK text and punctuation
+- **Nested CJK emphasis** — In `前文**（重点与*示例*）**后文`, the parenthesized text is bold and 示例 is also italic. Asterisks inside inline code stay literal.
 - **Canvas Workbench**: Streamed artifact cards, source editing/copy and isolated previews for HTML, Markdown, SVG, React/Vue components, p5 and Markmap; desktop split view and a mobile drawer. Other language types provide source viewing/highlighting, not arbitrary-language execution. Generation requires a compatible backend using `context_mode: "canvas"` and `<canvasmode type="…" title="…">…</canvasmode>` responses.
 - **Stream Pacing**: Reuses the complete project's pacer to adjust output to text arrivals and queue length for supported model families, with fallback typing for other models
 - **Incremental Rich Content**: Reuses the complete project's DOM update and formula-state helpers to append content, retain reusable rendered nodes and restore matching formulas' horizontal scroll after region replacement
@@ -425,7 +425,7 @@ All file parsing and processing happens entirely in the browser:
 
 **Document → usable context.** A reader checks the header and size. Spreadsheet and PDF readers use a Worker where supported, with main-thread fallback; DOCX/PPTX use DOM-based readers that periodically yield to the browser. Progress refreshes the idle deadline. Extracted text and images are separated: images use the existing local storage interface and content-hash/CID references. File-format resource guards are distinct from commercial quotas.
 
-**Markdown → formulas and diagrams.** Formula preprocessing respects fenced and inline code. Math placeholders protect formulas during Markdown parsing, then the math renderer restores and renders them. Mermaid/Vega renderers load on demand, normalize supported input artifacts and apply shared theme settings. The existing chat entry coordinates asynchronous rendering and scroll position.
+**Markdown → formulas and diagrams.** The Markdown parser protects formulas with placeholders and restores them as escaped text before DOMPurify runs. This preserves comparisons such as `$a<b$` and the text that follows. KaTeX reads the decoded DOM text. Ordinary inline code and fenced blocks stay literal. The file viewer still opens `.md` and `.markdown` attachments as source. Mermaid/Vega renderers load on demand, normalize supported input artifacts and apply shared theme settings. The existing chat entry coordinates asynchronous rendering and scroll position.
 
 **Keyboard → viewport → reading position.** The controller selects a native or browser driver. Browser samples distinguish virtual-keyboard geometry, visual-viewport resizing and layout resizing; a keyboard session manages open/close state. Registered input surfaces receive geometry updates. The chat adapter preserves its bottom anchor or the user's reading position and releases listeners on cleanup.
 

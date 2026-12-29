@@ -126,13 +126,13 @@ LittleAIBox est parfait pour :
 
 ### 💬 **Rendu Markdown Avancé**
 - **Coloration de Code** : Support pour plus de 40 langages de programmation
-- **Expressions Mathématiques** : Beau rendu mathématique avec KaTeX
+- **Formules avec KaTeX** — Dans le chat, les aperçus de documents enrichis traités en Markdown et le Canvas Markdown, `` `$C$` `` s’affiche comme une formule si elle occupe toute la zone entre les accents graves. Pour afficher le code source, utilisez deux accents graves de chaque côté ou un bloc de code délimité.
 - **Diagrammes** : Support de diagrammes Mermaid interactifs avec export PNG/SVG
 - **Visualisation de Données** : Rendu de graphiques Vega-Lite avec graphiques interactifs et export PNG
 - **Rendu Mindmap** : Rendu et aperçu de cartes mentales basés sur Markmap
 - **Export de Graphiques** : Téléchargez les graphiques générés (diagrammes Mermaid et visualisations Vega-Lite) en fichiers PNG ou SVG
 - **GitHub Flavored Markdown** : Support complet GFM avec coloration syntaxique
-- **Compatibilité de l’Emphase CJK** : Réutilise l’extension Marked du projet complet pour certaines limites de gras et d’italique au voisinage du texte et de la ponctuation CJK
+- **Emphase imbriquée dans les textes CJK** — Dans `前文**（重点与*示例*）**后文`, le passage entre parenthèses est en gras et 示例 est aussi en italique. Les astérisques dans le code en ligne restent tels quels.
 - **Espace Canvas** : Cartes en streaming, consultation/modification/copie du code et aperçus isolés HTML, Markdown, SVG, composants React/Vue, p5 et Markmap ; vue partagée sur ordinateur et panneau mobile. Les autres langages proposent l’affichage et la coloration du code, pas son exécution arbitraire. La génération nécessite un backend compatible avec `context_mode: "canvas"` et les réponses `<canvasmode type="…" title="…">…</canvasmode>`.
 - **Rythme du Streaming** : Réutilise le régulateur du projet complet pour adapter la sortie aux arrivées de texte et à la file des familles de modèles prises en charge, en conservant la saisie de repli pour les autres modèles
 - **Contenu Riche Incrémental** : Réutilise les utilitaires de mise à jour du DOM et d’état des formules du projet complet pour ajouter du contenu, conserver les nœuds rendus réutilisables et restaurer le défilement horizontal des formules correspondantes après remplacement d’une zone
