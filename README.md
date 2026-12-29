@@ -108,7 +108,9 @@ These screenshots illustrate earlier interface versions; individual controls may
 - **Office Documents**: Parse Word (.docx), PDF, Excel (.xlsx, .xls, .csv), and **PowerPoint (.pptx)** files directly in the browser
 - **Rich Media**: Support for images and Markdown files
 - **Plain Text Files**: Support for various text file formats
-- **File Viewer**: Built-in file viewer with syntax highlighting for code files, image preview, and rich text rendering
+- **File viewer** — Click an attachment in a sent message to keep chatting on the left and preview the file on the right. Drag the divider to resize the preview. At 720 px or less it opens full screen.
+  - Preview PDF, DOCX, PPTX, XLSX, XLS and CSV in the browser. PDF pages and slides load on demand. Workbooks support sheet switching. Code highlighting, images and rich text use the same panel.
+  - The original stays in memory with the message. After a reload, or if rendering fails, the viewer displays the extracted content when available.
 - **Local Parsing**: Extract document content in the browser; sending it to a model or cloud storage is a separate network operation
 - **Parser Lifecycle**: Worker parsing where supported, main-thread fallback, progress reporting and progress-aware idle timeouts
 
@@ -557,6 +559,7 @@ LittleAIBox/
 │   ├── auth/                    # Auth modules (OAuth/MFA/UI)
 │   ├── bridge/                  # Bridge session modules
 │   ├── file-parsers/            # Upload/file parsing pipeline
+│   ├── file-viewer/             # Split preview, local document rendering and text fallback
 │   ├── file-export/             # DOCX/PDF/PPTX/XLSX export
 │   ├── rendering/               # Mermaid/Vega render adapters
 │   ├── mathrender/              # Formula preprocessing and code-fence handling

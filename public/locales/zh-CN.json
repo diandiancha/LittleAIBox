@@ -183,6 +183,9 @@
         "medium": "中等"
     },
     "fileManagement": {
+        "fileEmpty": "该文件没有可显示的内容。",
+        "originalPreviewUnavailable": "原文件不可用，以下显示已保存的提取内容。",
+        "originalPreviewFailed": "无法显示原始排版，以下显示已保存的提取内容。",
         "deleteSelected": "删除选中",
         "pageNumber": "第 {number} 页",
         "pageParseFailed": "解析第 {number} 页失败",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "下载成功",
         "canvasModeOn": "画布模式已开启",
         "canvasModeOff": "画布模式已关闭",
         "exportInProgress": "正在进行导出操作，\n请勿操作页面",

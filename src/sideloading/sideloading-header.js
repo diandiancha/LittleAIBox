@@ -8,11 +8,12 @@ function createSideloadingAction(action) {
         return divider;
     }
 
-    if (action.type === 'segment') {
-        const segment = document.createElement('div');
-        segment.className = 'sideloading-segment';
-        action.actions.forEach(item => segment.appendChild(createSideloadingAction(item)));
-        return segment;
+    if (action.type === 'segment' || action.type === 'group') {
+        const container = document.createElement('div');
+        container.className = action.type === 'segment' ? 'sideloading-segment' : 'sideloading-group';
+        if (action.className) container.classList.add(action.className);
+        action.actions.forEach(item => container.appendChild(createSideloadingAction(item)));
+        return container;
     }
 
     const button = document.createElement('button');
@@ -31,6 +32,27 @@ function createSideloadingAction(action) {
     }
     button.innerHTML = action.html || SIDELOADING_ICONS[action.icon] || '';
     return button;
+}
+
+const copyFeedbackTimers = new WeakMap();
+
+function setActionLabel(button, label) {
+    button.title = label;
+    button.setAttribute('aria-label', label);
+}
+
+export function showSideloadingCopySuccess(button, { copiedLabel = 'Copied', getCopyLabel = () => 'Copy' } = {}) {
+    if (!button) return;
+    clearTimeout(copyFeedbackTimers.get(button));
+    button.classList.add('is-success');
+    button.innerHTML = SIDELOADING_ICONS.check;
+    setActionLabel(button, copiedLabel);
+    copyFeedbackTimers.set(button, setTimeout(() => {
+        copyFeedbackTimers.delete(button);
+        button.classList.remove('is-success');
+        button.innerHTML = SIDELOADING_ICONS.copy;
+        setActionLabel(button, getCopyLabel());
+    }, 2000));
 }
 
 export function createSideloadingHeader({
@@ -53,8 +75,14 @@ export function createSideloadingHeader({
 
     const actionBar = document.createElement('div');
     actionBar.className = 'sideloading-actions';
-    actions.forEach(action => actionBar.appendChild(createSideloadingAction(action)));
+    const trailingBar = document.createElement('div');
+    trailingBar.className = 'sideloading-trailing';
+    actions.forEach(action => {
+        const target = action.placement === 'trailing' ? trailingBar : actionBar;
+        target.appendChild(createSideloadingAction(action));
+    });
     header.append(title, actionBar);
+    if (trailingBar.childElementCount > 0) header.appendChild(trailingBar);
 
     return { header, titleText, type, actionBar };
 }

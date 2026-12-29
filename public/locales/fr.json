@@ -183,6 +183,9 @@
         "medium": "Moyen"
     },
     "fileManagement": {
+        "fileEmpty": "Ce fichier ne contient aucun contenu à afficher.",
+        "originalPreviewUnavailable": "Le fichier original est indisponible. Le contenu extrait enregistré est affiché ci-dessous.",
+        "originalPreviewFailed": "La mise en page originale ne peut pas être affichée. Le contenu extrait enregistré est affiché ci-dessous.",
         "deleteSelected": "Supprimer la sélection",
         "pageNumber": "Page {number}",
         "pageParseFailed": "Échec de l'analyse de la page {number}",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "Téléchargement réussi",
         "canvasModeOn": "Mode canevas activé",
         "canvasModeOff": "Mode canevas désactivé",
         "exportInProgress": "Exportation en cours,\nveuillez ne pas manipuler la page",

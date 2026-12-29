@@ -4,11 +4,13 @@ import {
     sleepLayoutPanelAfterTransition,
     wakeLayoutPanel
 } from '../layout/main-layout-shift.js';
+import { installSideloadingResize } from './sideloading-resize.js';
 
 const sideloadingTransitions = new WeakMap();
 let activeSideloading = null;
 let sideloadingOpenQueue = Promise.resolve();
 let sideloadingChrome = null;
+let sideloadingResize = null;
 let pendingSideloading = null;
 let sideloadingAnimationDepth = 0;
 const SIDELOADING_SWAP_SETTLE_MS = 220;
@@ -17,7 +19,7 @@ function ensureSideloadingChrome() {
     if (sideloadingChrome?.isConnected) return sideloadingChrome;
     sideloadingChrome = document.createElement('div');
     sideloadingChrome.className = 'sideloading-chrome';
-    sideloadingChrome.setAttribute('aria-hidden', 'true');
+    sideloadingResize = installSideloadingResize(sideloadingChrome, () => activeSideloading?.getChatAnchor?.());
     document.body.appendChild(sideloadingChrome);
     return sideloadingChrome;
 }
@@ -27,6 +29,7 @@ function setRightSidebarToggleVisibility(visible) {
     if (!button) return;
     button.style.display = visible ? '' : 'none';
     button.toggleAttribute('aria-hidden', !visible);
+    button.setAttribute('aria-expanded', String(document.body.classList.contains('right-sidebar-open')));
 }
 
 function sleepClosedRightSidebarAfterTransition() {
@@ -121,6 +124,9 @@ function syncSideloadingState(drawer, bodyOpenClass, isOpen, { layoutTarget = do
     if (!chrome) return;
     const hasOpenSideloading = !!document.querySelector('.sideloading-panel.is-open');
     ensureSideloadingChrome().classList.toggle('is-open', hasOpenSideloading);
+    if (!isOpen) sideloadingResize.finish();
+    const titleId = drawer.querySelector('.sideloading-title-text')?.id;
+    if (isOpen && titleId) sideloadingResize.handle.setAttribute('aria-labelledby', titleId);
     document.body.classList.toggle('sideloading-open', hasOpenSideloading);
 }
 
@@ -271,6 +277,7 @@ export function openSideloading(options = {}) {
         activeSideloading = {
             drawer,
             host: options.host,
+            getChatAnchor: options.getChatAnchor,
             bodyOpenClass,
             requestClose,
             closingPromise: null

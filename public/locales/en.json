@@ -183,6 +183,9 @@
         "medium": "Medium"
     },
     "fileManagement": {
+        "fileEmpty": "This file has no content to display.",
+        "originalPreviewUnavailable": "The original file is unavailable. Saved extracted content is shown below.",
+        "originalPreviewFailed": "The original layout can't be displayed. Saved extracted content is shown below.",
         "deleteSelected": "Delete Selected",
         "pageNumber": "Page {number}",
         "pageParseFailed": "Failed to parse page {number}",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "Downloaded successfully",
         "canvasModeOn": "Canvas mode is on",
         "canvasModeOff": "Canvas mode is off",
         "exportInProgress": "Export in progress,\nplease do not operate the page",

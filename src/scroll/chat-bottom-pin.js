@@ -14,6 +14,7 @@ const activeLayoutPreservationSuppressions = new Set();
 const activeLayoutPreservationRuns = new WeakMap();
 
 let chatScrollExecutor = null;
+let canPinBottom = () => true;
 
 function extendLayoutPreservationRun(container, durationMs, token) {
     if (token == null) return null;
@@ -52,8 +53,9 @@ function finishLayoutPreservationRun(container, run) {
     }
 }
 
-export function setChatLayoutScrollExecutor(executor) {
+export function setChatLayoutScrollExecutor(executor, shouldPinBottom) {
     chatScrollExecutor = typeof executor === 'function' ? executor : null;
+    canPinBottom = typeof shouldPinBottom === 'function' ? shouldPinBottom : () => true;
 }
 
 function setChatLayoutScrollTop(container, targetTop, options = {}) {
@@ -64,6 +66,13 @@ function setChatLayoutScrollTop(container, targetTop, options = {}) {
         return;
     }
     container.scrollTop = nextTop;
+}
+
+function pinChatEdge(container, bottom) {
+    if (bottom && !canPinBottom(container)) return;
+    setChatLayoutScrollTop(container, bottom ? container.scrollHeight - container.clientHeight : 0, {
+        reason: bottom ? 'layout-bottom-pin' : 'layout-top-pin'
+    });
 }
 
 function isLayoutPreservationSuppressed() {
@@ -87,11 +96,11 @@ export function holdChatLayoutPreservation() {
     };
 }
 
-export function isChatPinnedToBottom(host) {
+export function isChatPinnedToBottom(host, threshold = 8) {
     const container = getChatScrollContainer(host);
-    if (!container) return false;
+    if (!container || !canPinBottom(container)) return false;
     const distance = container.scrollHeight - container.clientHeight - container.scrollTop;
-    return distance <= 8;
+    return distance <= threshold;
 }
 
 export function isChatPinnedToTop(host) {
@@ -103,7 +112,7 @@ export function isChatPinnedToTop(host) {
 export function preservePinnedChatBottomDuringLayout(
     host,
     durationMs = 420,
-    { token } = {}
+    { token, isCurrent, hasUserScrolled } = {}
 ) {
     if (isLayoutPreservationSuppressed()) {
         return;
@@ -113,14 +122,34 @@ export function preservePinnedChatBottomDuringLayout(
     if (!container) return;
     const { run, reused } = beginLayoutPreservationRun(container, durationMs, token);
     if (reused) return;
+    let previousWidth;
+    let previousMax;
+    let previousTop;
     const pinToBottom = () => {
-        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()) {
+        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()
+            || (isCurrent && !isCurrent())) {
             finishLayoutPreservationRun(container, run);
             return false;
         }
-        setChatLayoutScrollTop(container, container.scrollHeight - container.clientHeight, {
-            reason: 'layout-bottom-pin'
-        });
+        if (hasUserScrolled) {
+            const width = container.clientWidth;
+            const max = Math.max(0, container.scrollHeight - container.clientHeight);
+            if (!hasUserScrolled()) {
+                pinChatEdge(container, true);
+            } else if (previousWidth !== undefined && width !== previousWidth) {
+                const previousGap = previousMax - previousTop;
+                const movement = container.scrollTop - Math.min(previousTop, max);
+                const target = max - previousGap + movement;
+                if (Math.abs(target - container.scrollTop) > 0.5) {
+                    setChatLayoutScrollTop(container, target, { reason: 'layout-anchor-preserve' });
+                }
+            }
+            previousWidth = width;
+            previousMax = max;
+            previousTop = container.scrollTop;
+            return true;
+        }
+        pinChatEdge(container, true);
         return true;
     };
     const syncBottom = () => {
@@ -138,7 +167,7 @@ export function preservePinnedChatBottomDuringLayout(
 export function preservePinnedChatTopDuringLayout(
     host,
     durationMs = 420,
-    { token } = {}
+    { token, isCurrent, hasUserScrolled } = {}
 ) {
     if (isLayoutPreservationSuppressed()) {
         return;
@@ -149,13 +178,12 @@ export function preservePinnedChatTopDuringLayout(
     const { run, reused } = beginLayoutPreservationRun(container, durationMs, token);
     if (reused) return;
     const pinToTop = () => {
-        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()) {
+        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()
+            || (isCurrent && !isCurrent()) || hasUserScrolled?.()) {
             finishLayoutPreservationRun(container, run);
             return false;
         }
-        setChatLayoutScrollTop(container, 0, {
-            reason: 'layout-top-pin'
-        });
+        pinChatEdge(container, false);
         return true;
     };
     const syncTop = () => {
@@ -188,69 +216,64 @@ export function preserveChatTopIfPinned(host, durationMs = 420, options) {
     return true;
 }
 
-export function preserveChatPositionDuringLayout(host, target = null, durationMs = 520) {
+export function preserveChatPositionDuringLayout(host, target = null, durationMs = 520, options = {}) {
     if (isLayoutPreservationSuppressed()) {
         return false;
     }
-    return preserveChatBottomIfPinned(host, durationMs)
-        || preserveChatTopIfPinned(host, durationMs)
-        || preserveElementInViewDuringLayout(host, target, durationMs);
+    return preserveChatBottomIfPinned(host, durationMs, options)
+        || preserveChatTopIfPinned(host, durationMs, options)
+        || preserveElementInViewDuringLayout(host, target, durationMs, options);
+}
+
+// 拖动没有固定时长。只在改宽的帧同步滚动，停顿和反向拖动仍使用起点的锚点。
+export function beginChatResizePin(host, target = null) {
+    const container = getChatScrollContainer(host);
+    if (!container || isLayoutPreservationSuppressed()) return null;
+    const bottom = isChatPinnedToBottom(host);
+    const edge = bottom || isChatPinnedToTop(host);
+    const snapshot = edge ? null : createLayoutAnchorSnapshot(host, target);
+    if (!edge && !snapshot) return null;
+
+    const { run } = beginLayoutPreservationRun(container, Infinity);
+    const active = () => container.isConnected && isLayoutPreservationRunActive(container, run)
+        && !isLayoutPreservationSuppressed();
+    return {
+        sync() {
+            if (!active()) return;
+            if (edge) pinChatEdge(container, bottom);
+            else syncLayoutAnchor(snapshot);
+        },
+        finish() {
+            const settle = active();
+            finishLayoutPreservationRun(container, run);
+            if (!settle) return;
+            // 松手后再覆盖布局观察器引起的短暂重排，不能抢回已交给开闭动画的滚动控制权。
+            if (snapshot) applyLayoutAnchorSnapshot(snapshot, 80);
+            else if (bottom) preservePinnedChatBottomDuringLayout(host, 80);
+            else preservePinnedChatTopDuringLayout(host, 80);
+        }
+    };
 }
 
 export function preserveElementInViewDuringLayout(
     host,
     target = null,
     durationMs = 520,
-    { token } = {}
+    options = {}
 ) {
     if (isLayoutPreservationSuppressed()) {
         return false;
     }
     const container = getChatScrollContainer(host);
     if (!container) return false;
-    if (extendLayoutPreservationRun(container, durationMs, token)) return true;
+    if (extendLayoutPreservationRun(container, durationMs, options.token)) return true;
     const snapshot = createLayoutAnchorSnapshot(container, target);
     if (!snapshot) return false;
-    applyLayoutAnchorSnapshot(snapshot, durationMs, { token });
+    applyLayoutAnchorSnapshot(snapshot, durationMs, options);
     return true;
 }
 
-export function preserveChatPositionAroundLayout(
-    host,
-    commit,
-    durationMs = 80,
-    { token } = {}
-) {
-    if (typeof commit !== 'function') return false;
-    if (isLayoutPreservationSuppressed()) {
-        commit();
-        return false;
-    }
-
-    const container = getChatScrollContainer(host);
-    if (!container) {
-        commit();
-        return false;
-    }
-    if (extendLayoutPreservationRun(container, durationMs, token)) {
-        commit();
-        return true;
-    }
-
-    const pinned = isChatPinnedToBottom(container);
-    const snapshot = pinned ? null : createLayoutAnchorSnapshot(container);
-    commit();
-
-    if (pinned) {
-        preservePinnedChatBottomDuringLayout(container, durationMs, { token });
-        return true;
-    }
-    if (!snapshot) return false;
-    applyLayoutAnchorSnapshot(snapshot, durationMs, { token });
-    return true;
-}
-
-export function preserveChatBottomAroundLayoutSync(host, commit) {
+export function preserveChatBottomAroundLayoutSync(host, commit, { previousViewportHeight = 0 } = {}) {
     if (typeof commit !== 'function') return false;
     if (isLayoutPreservationSuppressed()) {
         commit();
@@ -263,15 +286,15 @@ export function preserveChatBottomAroundLayoutSync(host, commit) {
         return false;
     }
 
-    const pinned = isChatPinnedToBottom(container);
+    const viewportHeight = Math.max(container.clientHeight, previousViewportHeight);
+    const pinned = canPinBottom(container) && container.scrollHeight - viewportHeight - container.scrollTop <= 8;
     commit();
     if (!pinned || !container.isConnected) return false;
 
-    setChatLayoutScrollTop(
-        container,
-        container.scrollHeight - container.clientHeight,
-        { reason: 'browser-keyboard-bottom-pin-sync' }
-    );
+    const targetTop = Math.max(0, container.scrollHeight - container.clientHeight);
+    if (Math.abs(targetTop - container.scrollTop) >= 1) {
+        setChatLayoutScrollTop(container, targetTop, { reason: 'browser-keyboard-bottom-pin-sync' });
+    }
     return true;
 }
 
@@ -289,31 +312,38 @@ function createLayoutAnchorSnapshot(host, target = null) {
     };
 }
 
-function applyLayoutAnchorSnapshot(snapshot, durationMs = 520, { token } = {}) {
-    const { container, anchor, desiredTop } = snapshot;
-    const { run, reused } = beginLayoutPreservationRun(container, durationMs, token);
-    if (reused) return;
-
-    const applyAnchor = () => {
-        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()) {
-            finishLayoutPreservationRun(container, run);
-            return false;
-        }
-        if (!container.isConnected || !anchor.isConnected()) {
-            finishLayoutPreservationRun(container, run);
-            return false;
-        }
-        const nextContainerRect = container.getBoundingClientRect();
-        const delta = (anchor.getTop() - nextContainerRect.top) - desiredTop;
-        if (Math.abs(delta) <= 0.5) return true;
+function syncLayoutAnchor({ container, anchor, desiredTop }) {
+    if (!container.isConnected || !anchor.isConnected()) return false;
+    const delta = anchor.getTop() - container.getBoundingClientRect().top - desiredTop;
+    if (Math.abs(delta) > 0.5) {
         setChatLayoutScrollTop(container, container.scrollTop + delta, {
             reason: 'layout-anchor-preserve'
         });
-        return true;
-    };
+    }
+    return true;
+}
 
+function applyLayoutAnchorSnapshot(snapshot, durationMs = 520, { token, isCurrent, hasUserScrolled } = {}) {
+    const { container } = snapshot;
+    const { run, reused } = beginLayoutPreservationRun(container, durationMs, token);
+    if (reused) return;
+
+    let previousTop = hasUserScrolled ? container.scrollTop : 0;
     const syncAnchor = () => {
-        if (!applyAnchor()) return;
+        if (!isLayoutPreservationRunActive(container, run) || isLayoutPreservationSuppressed()
+            || (isCurrent && !isCurrent())) {
+            finishLayoutPreservationRun(container, run);
+            return;
+        }
+        if (hasUserScrolled?.()) {
+            const max = Math.max(0, container.scrollHeight - container.clientHeight);
+            snapshot.desiredTop -= container.scrollTop - Math.min(previousTop, max);
+        }
+        if (!syncLayoutAnchor(snapshot)) {
+            finishLayoutPreservationRun(container, run);
+            return;
+        }
+        if (hasUserScrolled) previousTop = container.scrollTop;
         if (performance.now() < run.deadline) {
             requestAnimationFrame(syncAnchor);
         } else {
@@ -354,7 +384,7 @@ function createRangeAnchor(container, x, y) {
     const getTop = () => {
         const rects = Array.from(range.getClientRects?.() || []);
         const rect = rects.find(item => item.width > 0 || item.height > 0) || range.getBoundingClientRect?.();
-        return rect?.top || ownerElement.getBoundingClientRect().top;
+        return rect?.width || rect?.height ? rect.top : ownerElement.getBoundingClientRect().top;
     };
 
     return {

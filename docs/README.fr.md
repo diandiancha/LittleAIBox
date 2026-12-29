@@ -106,7 +106,8 @@ LittleAIBox est parfait pour :
 - **Documents Office** : Analysez des fichiers Word (.docx), PDF, Excel (.xlsx, .xls, .csv) et **PowerPoint (.pptx)** directement dans le navigateur
 - **Médias Enrichis** : Support pour les images et les fichiers Markdown
 - **Fichiers Texte Brut** : Support pour divers formats de fichiers texte
-- **Visionneuse de Fichiers** : Visionneuse intégrée avec coloration syntaxique pour les fichiers de code, aperçu des images et rendu de texte enrichi
+- **Visionneuse de fichiers** — Ouvrez une pièce jointe d’un message envoyé pour la consulter à droite de la conversation. Faites glisser le séparateur pour régler la largeur. À 720 px ou moins, la visionneuse occupe tout l’écran.
+  - Elle prend en charge les formats PDF, DOCX, PPTX, XLSX, XLS et CSV, ainsi que le code avec coloration syntaxique, les images et le texte enrichi. L’original reste en mémoire. Après un rechargement ou en cas d’échec du rendu, le contenu extrait s’affiche s’il est disponible.
 - **Zéro Téléchargement Requis** : Tout le traitement des fichiers se fait côté client pour une confidentialité maximale
 
 ### 🔐 **Conception Axée sur la Vie Privée**

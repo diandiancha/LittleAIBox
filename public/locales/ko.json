@@ -183,6 +183,9 @@
         "medium": "중간"
     },
     "fileManagement": {
+        "fileEmpty": "이 파일에는 표시할 내용이 없습니다.",
+        "originalPreviewUnavailable": "원본 파일을 사용할 수 없어 저장된 추출 내용을 표시합니다.",
+        "originalPreviewFailed": "원래 레이아웃을 표시할 수 없어 저장된 추출 내용을 표시합니다.",
         "deleteSelected": "선택 항목 삭제",
         "pageNumber": "{number} 페이지",
         "pageParseFailed": "{number} 페이지 파싱 실패",
@@ -201,6 +204,7 @@
         }
     },
     "toast": {
+        "fileDownloaded": "다운로드 완료",
         "canvasModeOn": "캔버스 모드가 켜졌습니다",
         "canvasModeOff": "캔버스 모드가 꺼졌습니다",
         "exportInProgress": "내보내기 진행 중입니다,\n페이지를 조작하지 마세요",

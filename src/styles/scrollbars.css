@@ -1,0 +1,37 @@
+/* 原生滚动条的共享外观；主页面和独立预览文档复用这一份规则。 */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--app-scrollbar-thumb, rgba(109, 119, 133, .28)) var(--app-scrollbar-track, transparent);
+    }
+}
+
+/* Chromium / WebKit 使用伪元素，避免标准 thin/color 覆盖隐藏箭头规则。 */
+::-webkit-scrollbar {
+    width: var(--app-scrollbar-size, 12px);
+    height: var(--app-scrollbar-size, 12px);
+}
+
+::-webkit-scrollbar-button {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: var(--app-scrollbar-track, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--app-scrollbar-thumb, rgba(109, 119, 133, .28));
+    border-radius: var(--app-scrollbar-radius, 999px);
+    background-clip: padding-box;
+    border: var(--app-scrollbar-border, 3px solid transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--app-scrollbar-thumb-hover, rgba(109, 119, 133, .46));
+}

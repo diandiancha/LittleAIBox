@@ -259,7 +259,7 @@
     position: fixed;
     top: 0;
     right: 0;
-    width: var(--sideloading-width-desktop);
+    width: var(--sideloading-width, var(--sideloading-width-desktop));
     height: 100%;
     transform: translateX(100%);
     border-left: 1px solid #eaebec;
@@ -751,24 +751,125 @@ html[data-theme='dark'] .canvas-drawer-code {
     }
 }
 
+.sideloading-resize-handle {
+    display: none;
+}
 
+@media (min-width: 721px) {
 
-
-
-@media (min-width: 641px) {
-body:not(.sidebar-collapsed) .sideloading-panel,
-    body:not(.sidebar-collapsed) .sideloading-chrome {
-        --sideloading-width-desktop: var(--sideloading-width-desktop-expanded);
-    }
-body.sideloading-anim:not(.right-sidebar-open) .chat-area {
+    body.sideloading-anim:not(.right-sidebar-open) .chat-area {
         transition:
             margin-left var(--layout-shift-duration) var(--layout-shift-easing),
             margin-right var(--layout-shift-duration) var(--layout-shift-easing);
     }
-body.sideloading-open .chat-area {
-        margin-right: var(--sideloading-width-desktop);
+
+    /* 宽度只在预览及被挤压的聊天区计算，避免左侧栏开闭改变整页继承的变量。 */
+    .sideloading-panel,
+    .sideloading-chrome,
+    body.sideloading-open .chat-area {
+        --sideloading-available-width: 100vw;
+        --sideloading-max-width: var(--sideloading-width-desktop);
+        --sideloading-width: min(var(--sideloading-max-width),
+                max(320px, calc(var(--sideloading-available-width) * 0.33), var(--sideloading-preferred-width, 100vw)));
     }
-body.sideloading-open:not(.sidebar-collapsed) .chat-area {
-        margin-right: var(--sideloading-width-desktop-expanded);
+
+    /* 关闭时 is-open 先移除，退场结束前仍要保持原宽。 */
+    body:is(.sideloading-open, .sideloading-anim):not(.sidebar-collapsed) :is(.sideloading-panel, .sideloading-chrome),
+    body.sideloading-open:not(.sidebar-collapsed) .chat-area {
+        --sideloading-available-width: calc(100vw - var(--sideloading-left-sidebar-width-desktop));
+        --sideloading-max-width: var(--sideloading-width-desktop-expanded);
+    }
+
+    /* 入场前先按当前侧栏状态定宽，避免从屏外的旧宽度开始过渡。 */
+    .sideloading-panel:not(.is-open, .sideloading-opacity-transition),
+    .sideloading-chrome:not(.is-open) {
+        transition-property: transform;
+    }
+
+    body.sideloading-open .chat-area {
+        margin-right: var(--sideloading-width);
+    }
+
+    .sideloading-panel {
+        container: preview-pane / inline-size;
+    }
+
+    /* 拖动命中区 10px：只伸进聊天区 3px，不压住聊天滚动条的滑块（滑块距右缘 3px 起），其余落在预览面板一侧。 */
+    body:not(.sideloading-anim) .sideloading-chrome.is-open .sideloading-resize-handle {
+        display: block;
+        position: absolute;
+        inset: 0 auto 0 -4px;
+        width: 10px;
+        pointer-events: auto;
+        cursor: ew-resize;
+        touch-action: none;
+        outline: none;
+    }
+
+    /* 高亮线 3px，居中压在 1px 边框上；平时透明并收窄到边框宽度，出现时横向展开并淡入。 */
+    .sideloading-resize-handle::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 2px;
+        width: 3px;
+        background: var(--accent-color);
+        opacity: 0;
+        transform: scaleX(0.34);
+        transition: opacity 0.15s ease, transform 0.15s ease;
+        pointer-events: none;
+    }
+
+    /* 悬停稍等 0.15s 再亮，鼠标只是划过边界时不闪；触屏不响应悬停，避免点按后高亮残留。 */
+    @media (hover: hover) and (pointer: fine) {
+        .sideloading-resize-handle:hover::after {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.15s;
+        }
+    }
+
+    /* 拖动中与键盘聚焦立即高亮；结束后按上面的过渡淡出。 */
+    .sideloading-resize-handle:focus-visible::after,
+    body.sideloading-resizing .sideloading-resize-handle::after {
+        opacity: 1;
+        transform: none;
+        transition-delay: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sideloading-resize-handle::after {
+            transition: none;
+        }
+    }
+
+    body.sideloading-resizing,
+    body.sideloading-resizing * {
+        cursor: ew-resize !important;
+        user-select: none;
+    }
+
+    body.sideloading-resizing .sideloading-panel iframe {
+        pointer-events: none !important;
+    }
+
+    body.sideloading-resizing .sideloading-panel,
+    body.sideloading-resizing .sideloading-chrome,
+    body.sideloading-resizing .chat-area {
+        transition: none !important;
+    }
+
+    @container preview-pane (max-width: 480px) {
+        #file-viewer .sideloading-header {
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "title trailing" "actions actions";
+            gap: 4px 8px;
+            padding: 6px 10px 8px 14px;
+        }
+
+        #file-viewer .sideloading-actions {
+            overflow-x: auto;
+        }
     }
 }
