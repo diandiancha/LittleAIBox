@@ -126,13 +126,13 @@ LittleAIBox es perfecto para:
 
 ### 💬 **Renderizado Avanzado de Markdown**
 - **Resaltado de Código**: Soporte para más de 40 lenguajes de programación
-- **Expresiones Matemáticas**: Renderizado hermoso de matemáticas con KaTeX
+- **Fórmulas con KaTeX** — En el chat, en la vista previa de documentos enriquecidos procesados como Markdown y en Canvas de Markdown, `` `$C$` `` se muestra como fórmula si es el único contenido entre los acentos graves. Para mostrar el código fuente, usa dos acentos graves a cada lado o un bloque de código delimitado.
 - **Diagramas**: Soporte para diagramas Mermaid interactivos con exportación PNG/SVG
 - **Visualización de Datos**: Renderizado de gráficos Vega-Lite con gráficos interactivos y exportación PNG
 - **Renderizado Mindmap**: Soporte de renderizado y vista previa de mapas mentales basados en Markmap
 - **Exportación de Gráficos**: Descarga gráficos generados (diagramas Mermaid y visualizaciones Vega-Lite) como archivos PNG o SVG
 - **GitHub Flavored Markdown**: Soporte completo de GFM con resaltado de sintaxis
-- **Compatibilidad de Énfasis CJK**: Reutiliza la extensión Marked del proyecto completo para ciertos límites de negrita y cursiva junto a texto y puntuación CJK
+- **Énfasis anidado en textos CJK** — En `前文**（重点与*示例*）**后文`, el texto entre paréntesis aparece en negrita y 示例 también en cursiva. Los asteriscos dentro del código en línea se conservan.
 - **Espacio Canvas**: Tarjetas en streaming, consulta/edición/copia del código y vistas previas aisladas de HTML, Markdown, SVG, componentes React/Vue, p5 y Markmap; vista dividida en escritorio y panel móvil. Los demás lenguajes ofrecen consulta y resaltado, no ejecución arbitraria. La generación requiere un backend compatible con `context_mode: "canvas"` y respuestas `<canvasmode type="…" title="…">…</canvasmode>`.
 - **Ritmo de Streaming**: Reutiliza el regulador del proyecto completo para ajustar la salida según las llegadas de texto y la cola en las familias de modelos compatibles, conservando la escritura de respaldo para otros modelos
 - **Contenido Enriquecido Incremental**: Reutiliza los auxiliares de actualización del DOM y estado de fórmulas del proyecto completo para añadir contenido, conservar nodos renderizados reutilizables y restaurar el desplazamiento horizontal de fórmulas coincidentes tras reemplazar una región

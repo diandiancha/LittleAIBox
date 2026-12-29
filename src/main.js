@@ -51,7 +51,7 @@ import './style.css';
 import './keyboard/keyboard.css';
 import { setupMainKeyboard } from './keyboard/main-keyboard.js';
 import { KATEX_CONFIG, MathRenderer } from './mathrender/math-renderer.js';
-import { protectMarkdownMathPlaceholders } from './mathrender/markdown-math-protection.js';
+import { parseMarkdownWithInlineMath, protectMarkdownMathPlaceholders } from './mathrender/markdown-math-protection.js';
 import { installCjkFriendlyEmphasis } from './mathrender/markdown-cjk-emphasis.js';
 import { wrapStandaloneMermaidDefinition } from './rendering/mermaid-source-normalizer.js';
 import {
@@ -13164,12 +13164,10 @@ function renderMessageContent(element, content, citations = null, isFinalRender 
         const correctedContent = unwrapNestedDiagramFences(mathRenderer.preprocessMarkdown(
             wrapStandaloneMermaidDefinition(messageText), { isFinalRender }
         ));
-        const { text: protectedContent, displayMath, inlineMath } = protectMarkdownMathPlaceholders(correctedContent, {
-            normalizeMath: value => mathRenderer.normalizeDelimited(value),
-            displayTokenPrefix: '%%DISPLAY_MATH_',
-            inlineTokenPrefix: '%%INLINE_MATH_'
+        const mathProtection = protectMarkdownMathPlaceholders(correctedContent, {
+            normalizeMath: value => mathRenderer.normalizeDelimited(value)
         });
-
+        const protectedContent = mathProtection.text;
         let contentToParse = protectedContent;
         let syntheticFenceAdded = false;
 
@@ -13216,24 +13214,20 @@ function renderMessageContent(element, content, citations = null, isFinalRender 
             }))
         };
 
-        // 性能优化
-        const parseState = element.__parseState || (element.__parseState = {
-            lastContentToParse: '',
-            lastParsedHtml: ''
-        });
-
-        if (!isFinalRender && canvasArtifacts.length === 0 && parseState.lastContentToParse === contentToParse) {
+        // 不同公式可能生成相同的占位符，只有原文也相同时才跳过渲染。
+        const parseState = element.__parseState;
+        if (!isFinalRender && canvasArtifacts.length === 0 && parseState?.source === correctedContent
+            && parseState.lastContentToParse === contentToParse) {
             if (renderTimeout) clearTimeout(renderTimeout);
             return null;
         }
 
         installCjkFriendlyEmphasis(window.marked);
-        let html = marked.parse(contentToParse);
+        let html = parseMarkdownWithInlineMath(window.marked, contentToParse);
 
         // 更新缓存
         if (!isFinalRender) {
-            parseState.lastContentToParse = contentToParse;
-            parseState.lastParsedHtml = html;
+            element.__parseState = { source: correctedContent, lastContentToParse: contentToParse };
         } else {
             delete element.__parseState;
         }
@@ -13279,8 +13273,7 @@ function renderMessageContent(element, content, citations = null, isFinalRender 
         }
         html = citedHtml;
 
-        html = html.replace(/%%DISPLAY_MATH_(\d+)%%/g, (match, index) => displayMath[parseInt(index, 10)]);
-        html = html.replace(/%%INLINE_MATH_(\d+)%%/g, (match, index) => inlineMath[parseInt(index, 10)]);
+        html = mathProtection.restore(html, { escapeHtml: true });
 
         const sanitizedHtml = DOMPurify.sanitize(html, {
             ADD_TAGS: ['div', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span', 'img', 'br', 'a', 'h4', 'ul', 'li'],
@@ -20879,10 +20872,23 @@ function showFileViewer(filename, content, meta = null) {
             textContainer.style.textAlign = 'left';
             try {
                 let htmlToRender = content;
-                const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(content);
+                // 先排除公式和行内代码，避免把 $a<b>c$ 中的 <b> 误判为 HTML。
+                let formatProbe = content;
+                if (content.includes('<') && MathRenderer.containsMath(content)) {
+                    const { text } = protectMarkdownMathPlaceholders(content);
+                    formatProbe = text.replace(/(`+)[^\n]*?\1/g, '');
+                }
+                const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(formatProbe);
                 if (!looksLikeHtml) {
                     installCjkFriendlyEmphasis(window.marked);
-                    htmlToRender = marked.parse(content, { breaks: true });
+                    const normalizedMarkdown = mathRenderer.preprocessMarkdown(content);
+                    const mathProtection = protectMarkdownMathPlaceholders(normalizedMarkdown, {
+                        normalizeMath: value => mathRenderer.normalizeDelimited(value)
+                    });
+                    htmlToRender = mathProtection.restore(
+                        parseMarkdownWithInlineMath(window.marked, mathProtection.text, { breaks: true }),
+                        { escapeHtml: true }
+                    );
                 }
 
                 const sanitizedHtml = DOMPurify.sanitize(htmlToRender, {

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Markdown emphasis and formulas
+
+- Synced the CJK emphasis and math protection modules from the main app. Nested emphasis can span inline code without treating its asterisks as delimiters.
+- Chat, rich document previews parsed as Markdown and Markdown Canvas recognize a complete inline formula inside single backticks. Double backticks and fenced code keep the source visible. The file viewer still displays Markdown attachments as source.
+- Chat and rich document previews now restore formulas as escaped text before HTML sanitization, matching Canvas. A streaming update that changes only the formula now refreshes the displayed math.
+- Kept the bundled Marked and KaTeX versions, the public chat protocol and existing file routing. This frontend update includes no backend services or entitlement changes.
+
 ## Unreleased — Canvas workbench sync
 
 - Copied the complete project's Canvas cards, source editor, code chunks/highlight Worker, drawer lifecycle and preview registry. Included HTML, SVG, Markdown, React/Vue component, p5 and Markmap preview renderers and their existing local runtime assets.

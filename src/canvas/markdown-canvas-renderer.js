@@ -2,7 +2,7 @@ import { buildMermaidConfig, buildVegaThemeConfig, getAppFontFamily, isDarkTheme
 import { wrapStandaloneMermaidDefinition } from '../rendering/mermaid-source-normalizer.js';
 import { installCjkFriendlyEmphasis } from '../mathrender/markdown-cjk-emphasis.js';
 import { parseMarkdownFenceLine } from '../mathrender/markdown-fences.js';
-import { protectMarkdownMathPlaceholders } from '../mathrender/markdown-math-protection.js';
+import { parseMarkdownWithInlineMath, protectMarkdownMathPlaceholders } from '../mathrender/markdown-math-protection.js';
 import { normalizeMarkdownForMath } from '../mathrender/markdown-normalizer.js';
 import { findDisplayMathRegions } from '../mathrender/math-regions.js';
 import { buildKatexConfigRuntimeLiteral, KATEX_CONFIG, MathRenderer } from '../mathrender/math-renderer.js';
@@ -29,6 +29,7 @@ const CANVAS_PREVIEW_RENDER_DONE_MESSAGE = '__canvas_render_done__';
 
 function buildMarkdownRuntimeScript(initialPayloadJson = 'null') {
   const katexConfigJson = buildKatexConfigRuntimeLiteral();
+  const parseMarkdownWithInlineMathRuntime = parseMarkdownWithInlineMath.toString();
   const protectMarkdownMathPlaceholdersRuntime = protectMarkdownMathPlaceholders.toString();
   const findDisplayMathRegionsRuntime = findDisplayMathRegions.toString();
   const installCjkFriendlyEmphasisRuntime = installCjkFriendlyEmphasis.toString();
@@ -37,6 +38,7 @@ function buildMarkdownRuntimeScript(initialPayloadJson = 'null') {
     const katexConfig = ${katexConfigJson};
     const initialPayload = ${initialPayloadJson};
     const findDisplayMathRegions = ${findDisplayMathRegionsRuntime};
+    const parseMarkdownWithInlineMath = ${parseMarkdownWithInlineMathRuntime};
     const protectMarkdownMathPlaceholders = ${protectMarkdownMathPlaceholdersRuntime};
     const installCjkFriendlyEmphasis = ${installCjkFriendlyEmphasisRuntime};
     const article = document.getElementById('md');
@@ -109,7 +111,7 @@ function buildMarkdownRuntimeScript(initialPayloadJson = 'null') {
       const markedApi = window.marked;
       if (markedApi && typeof markedApi.parse === 'function') {
         installCjkFriendlyEmphasis(markedApi);
-        return markedApi.parse(String(source || ''), { breaks: true, gfm: true });
+        return parseMarkdownWithInlineMath(markedApi, String(source || ''), { breaks: true, gfm: true });
       }
       return escapeHtml(source).replace(/\\n/g, '<br>');
     }

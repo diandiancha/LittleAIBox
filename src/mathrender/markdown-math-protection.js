@@ -1,5 +1,25 @@
 import { findDisplayMathRegions } from './math-regions.js';
 
+export function parseMarkdownWithInlineMath(markedApi, source, options = {}) {
+    if (!source.includes('`') || !source.includes('$')) {
+        return markedApi.parse(source, options);
+    }
+
+    const tokenizer = new markedApi.Tokenizer();
+    const tokenizeCodespan = tokenizer.codespan;
+    tokenizer.codespan = function (input) {
+        const token = tokenizeCodespan.call(this, input);
+        if (!token || this.lexer.state.inRawBlock) return token;
+
+        const formula = /^`[ \t]*\$((?:\\[^`\r\n]|[^\\$`\r\n])+)\$[ \t]*`$/u.exec(token.raw)?.[1]?.trim();
+        if (!formula) return token;
+
+        const escaped = formula.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return { type: 'html', raw: token.raw, text: `<span>$${escaped}$</span>` };
+    };
+    return markedApi.parse(source, { ...options, tokenizer });
+}
+
 export function protectMarkdownMathPlaceholders(markdown, options = {}) {
     const escapeRegExp = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const {
