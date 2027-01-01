@@ -133,7 +133,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180.png">
 
     <link rel="stylesheet" href="/libs/katex.min.css">
-    <link rel="stylesheet" href="/libs/github-dark.min.css">
+    <link rel="stylesheet" href="/styles/ui-tokens.css">
     <link rel="stylesheet" href="/libs/css/all.min.css">
 
     <script src="/libs/fp.min.js" defer></script>
@@ -250,7 +250,7 @@
             <div class="sidebar-header">
                 <h1 data-i18n-key="ui.appTitle">LittleAIBox</h1>
             </div>
-            <button id="new-chat-btn">
+            <button id="new-chat-btn" class="ui-outlined-button">
                 <svg class="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 20h9" />
@@ -272,15 +272,24 @@
                 </li>
             </ul>
             <div id="delete-all-chats-btn" class="settings-item">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                 </svg>
                 <span data-i18n-key="ui.deleteAll">Delete All</span>
             </div>
             <div id="clear-cache-btn" class="settings-item">
-                <svg viewBox="0 0 24 24" fill="currentColor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="m16 22-1-4" />
                     <path
-                        d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.44 2.78 3.03 0 1.65-1.35 3-3 3zm-5.8-3.45l1.41-1.41-1.16-1.16-1.41 1.41-1.41-1.41-1.16 1.16 1.41 1.41-1.41 1.41 1.16 1.16 1.41-1.41 1.41 1.41 1.16-1.16zM12 10.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5z" />
+                        d="M19 14a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v1a1 1 0 0 0 1 1" />
+                    <path d="M19 14H5l-1.973 6.767A1 1 0 0 0 4 22h16a1 1 0 0 0 .973-1.233z" />
+                    <path d="m8 22 1-4" />
                 </svg>
                 <span data-i18n-key="ui.clearCache">Clear Cache</span>
             </div>
@@ -310,9 +319,11 @@
                 <span data-i18n-key="ui.subscriptionService">Subscription Service</span>
             </div>
             <div id="settings-btn" class="settings-item">
-                <svg viewBox="0 0 24 24">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
                     <path
-                        d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5a3.5,3.5 0 0,1 3.5,3.5A3.5,3.5 0 0,1 12,15.5M19.43,12.98C19.47,12.66 19.5,12.34 19.5,12C19.5,11.66 19.47,11.34 19.43,11.02L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.65 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11.02C4.53,11.34 4.5,11.66 4.5,12C4.5,12.34 4.53,12.66 4.57,12.98L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.95C7.96,18.35 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.95L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.98Z" />
+                        d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+                    <circle cx="12" cy="12" r="3" />
                 </svg>
                 <span data-i18n-key="ui.settings" id="settings-text">Settings</span>
             </div>
@@ -880,118 +891,154 @@
                     </div>
 
                     <div id="theme-settings-page" class="settings-page">
-                        <div class="settings-page-grid">
-                            <div class="settings-description">
-                                <h3 data-i18n-key="ui.themePresets">Theme Presets</h3>
-                                <p data-i18n-key="ui.themePresetsDesc">Choose an overall interface style. You can still
-                                    override the chat background below.</p>
+                        <section class="appearance-section appearance-theme-section"
+                            aria-labelledby="settings-theme-heading">
+                            <div class="panel-description">
+                                <h3 id="settings-theme-heading" data-i18n-key="ui.themePresets">Theme</h3>
+                                <p data-i18n-key="ui.themeAppearanceHint">Choose your interface appearance.</p>
                             </div>
-                            <div class="settings-form-area">
+                            <div class="appearance-theme-control">
                                 <div id="theme-preset-selector" class="theme-preset-selector">
-                                    <button class="theme-preset-btn" data-theme="light" aria-label="选择浅色模式主题"
-                                        data-i18n-aria-label="ui.selectLightMode">
-                                        <div class="theme-preview light"></div>
-                                        <span data-i18n-key="ui.lightMode">Light Mode</span>
+                                    <button type="button" id="theme-preset-trigger" class="theme-preset-trigger"
+                                        aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-preset-menu"
+                                        aria-labelledby="settings-theme-heading theme-preset-label">
+                                        <span class="theme-preview system" aria-hidden="true"></span>
+                                        <span id="theme-preset-label" class="theme-option-label"
+                                            data-i18n-key="ui.systemMode">Follow system</span>
+                                        <svg class="theme-preset-chevron" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="m7 10 5 5 5-5" />
+                                        </svg>
                                     </button>
-                                    <button class="theme-preset-btn" data-theme="dark" aria-label="选择深色模式主题"
-                                        data-i18n-aria-label="ui.selectDarkMode">
-                                        <div class="theme-preview dark"></div>
-                                        <span data-i18n-key="ui.darkMode">Dark Mode</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="settings-page-grid">
-                            <div class="settings-description">
-                                <h3 data-i18n-key="ui.appFont">Application Font</h3>
-                                <p data-i18n-key="ui.appFontDesc">Choose a font you like. The change will apply to the
-                                    entire application interface.</p>
-                            </div>
-                            <div class="settings-form-area">
-                                <div class="form-group">
-                                    <div class="setting-label"
-                                        style="font-weight: 500; margin-bottom: 8px; display: block;"
-                                        data-i18n-key="ui.fontSelection">Font Selection</div>
-                                    <div class="custom-dropdown" id="font-dropdown">
-                                        <div class="dropdown-trigger" id="font-trigger">
-                                            <span class="dropdown-text" data-i18n-key="ui.serif">Serif</span>
-                                            <svg class="dropdown-arrow" xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 24 24" fill="currentColor">
-                                                <path d="M7 10l5 5 5-5z" />
+                                    <div id="theme-preset-menu" class="theme-preset-menu" role="listbox"
+                                        aria-labelledby="settings-theme-heading" hidden>
+                                        <button type="button" class="theme-preset-btn" data-theme="light" role="option"
+                                            aria-selected="false" tabindex="-1">
+                                            <span class="theme-preview light" aria-hidden="true"></span>
+                                            <span class="theme-option-label" data-i18n-key="ui.lightMode">Light
+                                                mode</span>
+                                            <svg class="theme-option-check" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m5 12 4 4L19 6" />
                                             </svg>
-                                        </div>
-                                        <div class="dropdown-menu" id="font-menu">
-                                            <div class="dropdown-item" data-value="system"
-                                                data-i18n-key="ui.systemDefault">System Default</div>
-                                            <div class="dropdown-item active" data-value="serif"
-                                                data-i18n-key="ui.serif">Serif</div>
-                                            <div class="dropdown-item" data-value="monospace"
-                                                data-i18n-key="ui.monospace">Monospace</div>
-                                            <div class="dropdown-item" data-value="cursive_kai"
-                                                data-i18n-key="ui.cursiveKai">Cursive</div>
-                                        </div>
+                                        </button>
+                                        <button type="button" class="theme-preset-btn" data-theme="dark" role="option"
+                                            aria-selected="false" tabindex="-1">
+                                            <span class="theme-preview dark" aria-hidden="true"></span>
+                                            <span class="theme-option-label" data-i18n-key="ui.darkMode">Dark
+                                                mode</span>
+                                            <svg class="theme-option-check" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m5 12 4 4L19 6" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="theme-preset-btn" data-theme="system" role="option"
+                                            aria-selected="false" tabindex="-1">
+                                            <span class="theme-preview system" aria-hidden="true"></span>
+                                            <span class="theme-option-label" data-i18n-key="ui.systemMode">Follow
+                                                system</span>
+                                            <svg class="theme-option-check" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m5 12 4 4L19 6" />
+                                            </svg>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
+
+                        <section class="appearance-section appearance-font-section"
+                            aria-labelledby="settings-font-heading">
+                            <div class="panel-description">
+                                <h3 id="settings-font-heading" data-i18n-key="ui.fontResources.heading">App font</h3>
+                                <p data-i18n-key="ui.fontResources.description">Choose a font style. Its appearance may
+                                    vary by device.</p>
+                            </div>
+                            <div id="font-resource-list" class="font-resource-list" role="radiogroup"
+                                aria-labelledby="settings-font-heading"></div>
+                            <span id="font-resource-announcement" class="font-resource-announcement" role="status"
+                                aria-live="polite"></span>
+                        </section>
                     </div>
 
                     <div id="language-settings-page" class="settings-page">
                         <div class="language-settings-container">
                             <div class="language-settings-header">
-                                <h3 data-i18n-key="ui.language">Interface Language</h3>
-                                <p data-i18n-key="ui.languageDesc">Choose your preferred display language for the
-                                    interface.</p>
-                            </div>
-                            <div class="language-settings-divider"></div>
-                            <div class="language-settings-content">
-                                <div class="language-selector">
-                                    <button id="lang-btn-en" class="language-btn" data-lang="en" aria-label="English">
-                                        <div class="language-content">
-                                            <span class="language-name">English</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-zh-cn" class="language-btn" data-lang="zh-CN"
-                                        aria-label="简体中文">
-                                        <div class="language-content">
-                                            <span class="language-name">简体中文</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-zh-tw" class="language-btn" data-lang="zh-TW"
-                                        aria-label="繁體中文">
-                                        <div class="language-content">
-                                            <span class="language-name">繁體中文</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-es" class="language-btn" data-lang="es" aria-label="Español">
-                                        <div class="language-content">
-                                            <span class="language-name">Español</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-fr" class="language-btn" data-lang="fr" aria-label="Français">
-                                        <div class="language-content">
-                                            <span class="language-name">Français</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-ja" class="language-btn" data-lang="ja" aria-label="日本語">
-                                        <div class="language-content">
-                                            <span class="language-name">日本語</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
-                                    <button id="lang-btn-ko" class="language-btn" data-lang="ko" aria-label="한국어">
-                                        <div class="language-content">
-                                            <span class="language-name">한국어</span>
-                                        </div>
-                                        <div class="language-check"></div>
-                                    </button>
+                                <div class="panel-description">
+                                    <h3 id="settings-language-heading" data-i18n-key="ui.languageHeading">
+                                        Interface language</h3>
+                                    <p data-i18n-key="ui.languageDesc">Choose the interface language. Changes apply
+                                        immediately.</p>
                                 </div>
+                                <span id="settings-current-language" class="settings-current-language"></span>
+                            </div>
+                            <div class="language-selector" role="group" aria-labelledby="settings-language-heading">
+                                <button type="button" id="lang-btn-en" class="language-btn" data-lang="en"
+                                    aria-label="English">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="en">English</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">en</span>
+                                </button>
+                                <button type="button" id="lang-btn-es" class="language-btn" data-lang="es"
+                                    aria-label="Español">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="es">Español</span>
+                                        <span class="language-description" lang="en">Spanish</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">es</span>
+                                </button>
+                                <button type="button" id="lang-btn-fr" class="language-btn" data-lang="fr"
+                                    aria-label="Français">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="fr">Français</span>
+                                        <span class="language-description" lang="en">French</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">fr</span>
+                                </button>
+                                <button type="button" id="lang-btn-zh-cn" class="language-btn" data-lang="zh-CN"
+                                    aria-label="简体中文">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="zh-CN">简体中文</span>
+                                        <span class="language-description" lang="en">Simplified Chinese</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">zh-CN</span>
+                                </button>
+                                <button type="button" id="lang-btn-zh-tw" class="language-btn" data-lang="zh-TW"
+                                    aria-label="繁體中文">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="zh-TW">繁體中文</span>
+                                        <span class="language-description" lang="en">Traditional Chinese</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">zh-TW</span>
+                                </button>
+                                <button type="button" id="lang-btn-ja" class="language-btn" data-lang="ja"
+                                    aria-label="日本語">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="ja">日本語</span>
+                                        <span class="language-description" lang="en">Japanese</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">ja</span>
+                                </button>
+                                <button type="button" id="lang-btn-ko" class="language-btn" data-lang="ko"
+                                    aria-label="한국어">
+                                    <span class="language-check" aria-hidden="true"></span>
+                                    <div class="language-content">
+                                        <span class="language-name" lang="ko">한국어</span>
+                                        <span class="language-description" lang="en">Korean</span>
+                                    </div>
+                                    <span class="language-code" aria-hidden="true">ko</span>
+                                </button>
                             </div>
                         </div>
                     </div>

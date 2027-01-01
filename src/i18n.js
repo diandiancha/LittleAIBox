@@ -1,8 +1,23 @@
 const translations = {};
 const translationsLoaded = {};
 let __runtimeLanguage = null;
+let languageApplyRevision = 0;
 const SUPPORTED_LANGUAGES = ['en', 'zh-CN', 'zh-TW', 'es', 'ja', 'ko', 'fr'];
 const TRANSLATION_CACHE_PREFIX = 'translations_';
+
+function normalizeLanguageCode(language) {
+    const value = String(language || '').trim().replaceAll('_', '-');
+    if (!value) return null;
+    if (SUPPORTED_LANGUAGES.includes(value)) return value;
+    const lower = value.toLowerCase();
+    if (/^zh(?:-|$)/.test(lower)) return /(?:hant|tw|hk|mo)/.test(lower) ? 'zh-TW' : 'zh-CN';
+    const base = lower.split('-')[0];
+    return SUPPORTED_LANGUAGES.includes(base) ? base : 'en';
+}
+
+function getBrowserLanguage() {
+    return normalizeLanguageCode(globalThis.navigator?.language || globalThis.navigator?.languages?.[0]) || 'en';
+}
 
 const PUBLIC_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL)
     ? import.meta.env.BASE_URL
@@ -15,23 +30,31 @@ function getTranslationCacheKey(lang) {
     return `${TRANSLATION_CACHE_PREFIX}${lang}`;
 }
 
+function hasRequiredTranslationKeys(data, requiredKeys) {
+    return requiredKeys.every(key => {
+        const value = key.split('.').reduce((current, part) => (
+            current && typeof current === 'object' ? current[part] : undefined
+        ), data);
+        return typeof value === 'string';
+    });
+}
 
 
 /**
  * 尝试从网络或 SW 缓存中获取指定语言的 JSON。
  */
-async function fetchLocale(lang) {
+async function fetchLocale(lang, cache = 'default') {
     const url = toPublicUrl(`locales/${lang}.json`);
-    const resp = await fetch(url, { cache: 'default' });
+    const resp = await fetch(url, { cache });
     if (resp.ok) {
         return resp.json();
     }
     return null;
 }
 
-async function fetchAndStoreLocale(lang) {
+async function fetchAndStoreLocale(lang, requiredKeys = []) {
     const data = await fetchLocale(lang);
-    if (data) {
+    if (data && hasRequiredTranslationKeys(data, requiredKeys)) {
         translations[lang] = data;
         translationsLoaded[lang] = true;
         await cacheTranslations(lang, data);
@@ -42,11 +65,12 @@ async function fetchAndStoreLocale(lang) {
  * Loads the translation file for the given language.
  * - preferCacheFirst: 先从 localStorage 使用缓存数据，立即生效
  * - revalidateInBackground: 使用缓存后，后台静默更新到最新
+ * - requiredKeys: 页面迁移所需的新键，旧缓存缺少时先同步刷新
  */
-async function loadTranslations(lang, { preferCacheFirst = true, revalidateInBackground = true } = {}) {
+async function loadTranslations(lang, { preferCacheFirst = true, revalidateInBackground = true, requiredKeys = [] } = {}) {
     try {
         // 内存已有时，直接返回
-        if (translationsLoaded[lang] && translations[lang]) {
+        if (translationsLoaded[lang] && translations[lang] && hasRequiredTranslationKeys(translations[lang], requiredKeys)) {
             return true;
         }
 
@@ -56,15 +80,17 @@ async function loadTranslations(lang, { preferCacheFirst = true, revalidateInBac
             if (cachedData) {
                 translations[lang] = cachedData;
                 translationsLoaded[lang] = true;
-                if (revalidateInBackground) {
-                    void fetchAndStoreLocale(lang).catch(() => { });
+                if (hasRequiredTranslationKeys(cachedData, requiredKeys)) {
+                    if (revalidateInBackground) {
+                        void fetchAndStoreLocale(lang, requiredKeys).catch(() => { });
+                    }
+                    return true;
                 }
-                return true;
             }
         }
 
-        // 无缓存再请求（SW 路由会命中 CacheFirst）
-        const data = await fetchLocale(lang);
+        // 迁移页面缺少新键时，reload 走 SW 已有的 NetworkFirst 分支。
+        const data = await fetchLocale(lang, requiredKeys.length ? 'reload' : 'default');
         if (data) {
             translations[lang] = data;
             translationsLoaded[lang] = true;
@@ -78,7 +104,8 @@ async function loadTranslations(lang, { preferCacheFirst = true, revalidateInBac
             translationsLoaded[lang] = false;
         }
         console.warn(`Failed to load translations for ${lang}:`, error);
-        return false;
+        // 离线迁移仍显示旧缓存中可用的翻译，新键保留页面默认文本。
+        return requiredKeys.length > 0 && !!(translationsLoaded[lang] && translations[lang]);
     }
 }
 
@@ -226,6 +253,14 @@ function translatePage(lang) {
         }
     });
 
+    document.querySelectorAll('[data-i18n-tooltip]').forEach(element => {
+        const key = element.getAttribute('data-i18n-tooltip');
+        const translatedText = t(lang, key);
+        if (translatedText !== key) {
+            element.setAttribute('data-tooltip', translatedText);
+        }
+    });
+
     document.querySelectorAll('[data-placeholder-key]').forEach(element => {
         const key = element.getAttribute('data-placeholder-key');
         const translatedText = t(lang, key);
@@ -253,9 +288,8 @@ function translatePage(lang) {
 }
 
 /**
- * Gets the current language from localStorage or defaults to browser language
- * Note: This function only reads from localStorage, not from currentUser.language
- * Use the full language detection logic in main.js for complete language detection
+ * Prefer the language already applied to the page, then saved preferences and browser language.
+ * Server preferences take effect through applyLanguage, not by writing the cache alone.
  */
 function getCurrentLanguage() {
     if (__runtimeLanguage) {
@@ -272,15 +306,7 @@ function getCurrentLanguage() {
         return storedLang;
     }
 
-    const browserLang = navigator.language || navigator.languages[0] || 'en';
-    const defaultLang = browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK') ? 'zh-TW' :
-        browserLang.startsWith('zh') ? 'zh-CN' :
-            browserLang.startsWith('ja') ? 'ja' :
-                browserLang.startsWith('ko') ? 'ko' :
-                    browserLang.startsWith('es') ? 'es' :
-                        browserLang.startsWith('fr') ? 'fr' :
-                            browserLang.startsWith('en') ? 'en' : 'en';
-    return defaultLang;
+    return getBrowserLanguage();
 }
 
 const __afterApplyCallbacks = new Set();
@@ -292,10 +318,17 @@ function onAfterLanguageApplied(cb) {
 }
 
 
-async function applyLanguage(lang) {
+async function applyLanguage(lang, { requiredKeys = [], prepareCommit, canApply = () => true } = {}) {
+    const revision = ++languageApplyRevision;
+    const isCurrent = () => revision === languageApplyRevision && canApply();
     try {
-        __runtimeLanguage = lang;
-        const loadSuccess = await loadTranslations(lang, { preferCacheFirst: true, revalidateInBackground: true });
+        if (document.getElementById('theme-settings-page')) {
+            requiredKeys = [...new Set([...requiredKeys, 'ui.themeAppearanceHint', 'ui.fontResources.styles.system'])];
+        }
+        if (document.getElementById('language-settings-page')) {
+            requiredKeys = [...new Set([...requiredKeys, 'ui.languageHeading', 'ui.currentLanguage'])];
+        }
+        const loadSuccess = await loadTranslations(lang, { preferCacheFirst: true, revalidateInBackground: true, requiredKeys });
 
         if (!loadSuccess || !translations[lang] || !translationsLoaded[lang]) {
             console.warn(`Failed to load translations for ${lang}`);
@@ -303,30 +336,19 @@ async function applyLanguage(lang) {
         }
 
         await new Promise(resolve => setTimeout(resolve, 10));
+        if (!isCurrent()) return false;
+        const commit = prepareCommit ? await prepareCommit(isCurrent) : null;
+        if (!isCurrent() || commit === false) return false;
+        __runtimeLanguage = lang;
+        document.documentElement.lang = lang;
         translatePage(lang);
+        commit?.();
 
-        if (typeof renderModelMenu === 'function') {
-            renderModelMenu();
-        }
-
-        if (typeof scheduleRenderSidebar === 'function') {
-            scheduleRenderSidebar();
-        }
-
-        if (typeof updateMessageActionLabels === 'function') {
-            updateMessageActionLabels();
-        }
         try {
             __afterApplyCallbacks.forEach(cb => {
                 try { cb(); } catch (_) { }
             });
         } catch (_) { }
-
-        setTimeout(() => {
-            if (typeof updateUsageDisplay === 'function') {
-                updateUsageDisplay();
-            }
-        }, 50);
 
         await new Promise(resolve => setTimeout(resolve, 50));
 
@@ -338,5 +360,5 @@ async function applyLanguage(lang) {
 }
 
 // Export the functions for use in other modules
-export { applyLanguage, clearTranslationCache, getCurrentLanguage, onAfterLanguageApplied, preloadAllTranslations, t, translatePage };
+export { applyLanguage, clearTranslationCache, getBrowserLanguage, getCurrentLanguage, normalizeLanguageCode, onAfterLanguageApplied, preloadAllTranslations, t, translatePage };
 

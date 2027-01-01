@@ -1,0 +1,177 @@
+#settings-modal .language-btn:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+/* 界面语言 */
+#settings-modal .language-settings-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title current" "description description";
+    align-items: center;
+    gap: 4px 8px;
+    margin-bottom: 14px;
+}
+
+#settings-modal .language-settings-header .panel-description {
+    display: contents;
+}
+
+#settings-modal .language-settings-header h3 {
+    grid-area: title;
+    display: block;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--appearance-title);
+}
+
+#settings-modal .language-settings-header p {
+    grid-area: description;
+    color: var(--appearance-description);
+}
+
+#settings-modal .settings-current-language {
+    grid-area: current;
+    justify-self: end;
+    padding: 2px 10px;
+    border: 1px solid var(--appearance-border);
+    border-radius: 999px;
+    background: var(--ui-subtle);
+    color: var(--appearance-description);
+    font-size: var(--ui-font-meta);
+    font-weight: var(--ui-weight-medium);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+#settings-modal .language-selector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+#settings-modal .language-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--appearance-border);
+    border-radius: var(--ui-radius-control);
+    background: var(--appearance-surface);
+    font-family: inherit;
+    font-weight: var(--ui-weight-regular);
+    text-align: start;
+    cursor: pointer;
+}
+
+#settings-modal .language-content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+#settings-modal .language-name {
+    flex-shrink: 0;
+    font-size: var(--ui-font-body);
+    font-weight: var(--ui-weight-medium);
+    line-height: var(--ui-leading-body);
+    color: var(--appearance-title);
+    white-space: nowrap;
+}
+
+#settings-modal .language-description {
+    font-size: var(--ui-font-meta);
+    line-height: var(--ui-leading-meta);
+    color: var(--appearance-meta);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#settings-modal .language-btn.active {
+    border-color: var(--appearance-selected-border);
+    background: var(--appearance-font-selected);
+}
+
+#settings-modal .language-code {
+    flex-shrink: 0;
+    font-family: var(--code-font-family), monospace;
+    font-size: var(--ui-font-meta);
+    line-height: var(--ui-leading-meta);
+    color: var(--appearance-meta);
+    white-space: nowrap;
+}
+
+#settings-modal .language-btn.active .language-code {
+    color: var(--appearance-accent);
+    font-weight: var(--ui-weight-medium);
+}
+
+#settings-modal .language-check {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--ui-control-border);
+    border-radius: 50%;
+}
+
+#settings-modal .language-btn.active .language-check {
+    background: var(--appearance-selected-border);
+    border-color: var(--appearance-selected-border);
+}
+
+#settings-modal .language-btn.active .language-check::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-text-inverse);
+}
+
+#settings-modal .language-btn:not(.active):active:not(:disabled) {
+    border-color: var(--appearance-hover-border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #settings-modal .language-btn:not(.active):hover:not(:disabled) {
+        border-color: var(--appearance-hover-border);
+    }
+}
+
+html[data-theme='dark'] #settings-modal .language-check {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+html[data-theme='dark'] #settings-modal .language-btn.active .language-check {
+    border-color: var(--appearance-selected-border);
+}
+
+@media (max-width: 640px) {
+    #settings-modal .language-settings-header {
+        margin-bottom: 12px;
+    }
+
+    #settings-modal .settings-current-language {
+        padding-inline: 8px;
+    }
+
+    #settings-modal .language-btn {
+        min-height: 50px;
+        padding-inline: 12px;
+        gap: 10px;
+    }
+
+    #settings-modal .language-content {
+        gap: 10px;
+    }
+}

@@ -35,7 +35,7 @@ import {
     normalizePlanCode as normalizeEntitlementPlanCode
 } from './entitlements.js';
 import { LocalStore } from './file-parsers/local-store.js';
-import { applyLanguage, clearTranslationCache, getCurrentLanguage, onAfterLanguageApplied, preloadAllTranslations, t } from './i18n.js';
+import { applyLanguage, clearTranslationCache, getBrowserLanguage, getCurrentLanguage, onAfterLanguageApplied, preloadAllTranslations, t } from './i18n.js';
 import { cancelMfaVerificationFlow, clearMfaChallengeState, configureMfaLogin, extractMfaChallenge, handleMfaVerificationSubmit, setActiveMfaMethod, setPendingMfaChallenge, showMfaVerificationForm } from './auth/mfa-login.js';
 import { clearPendingOAuthState, handleOAuthCallbackRoute as handleOAuthCallbackRouteImpl, setupNativeOAuthDeepLinkHandler as setupNativeOAuthDeepLinkHandlerImpl, setupOAuthButtons as setupOAuthButtonsImpl } from './auth/oauth-flow.js';
 import { formatRelayModelLabel } from './relay-models.js';
@@ -55,6 +55,16 @@ import { planStreamingContentUpdate, commitStreamingContentUpdate } from './stre
 import { captureDisplayMathState, restoreDisplayMathState } from './mathrender/display-math-state.js';
 import './style.css';
 import './keyboard/keyboard.css';
+import { createThemeController } from './theme-controller.js';
+import { DEFAULT_THEME_SETTINGS, normalizeThemePreset, readThemeSettings } from '../shared-runtime/theme-settings.js';
+import { initializeFontSettings } from './settings/settings-fonts.js';
+import { initializeThemeDropdown } from './settings/settings-theme-dropdown.js';
+import { WELCOME_SUGGESTION_ICONS } from './navigation/welcome-suggestion-icons.js';
+import { createWelcomeSuggestionsLayout } from './navigation/welcome-suggestions-layout.js';
+import './settings/settings-appearance.css';
+import './settings/settings-fonts.css';
+import './settings/settings-language.css';
+import './settings/settings-panel.css';
 import { setupMainKeyboard } from './keyboard/main-keyboard.js';
 import { KATEX_CONFIG, MathRenderer } from './mathrender/math-renderer.js';
 import { parseMarkdownWithInlineMath, protectMarkdownMathPlaceholders } from './mathrender/markdown-math-protection.js';
@@ -3632,8 +3642,8 @@ let newAvatarFile = null;
 let isWaitingVerification = false;
 let resetToken = null;
 let guestVisitorId = null;
-let originalThemeSettings = {};
-let guestThemeSettings = { preset: 'light', font: 'system' };
+let guestThemeSettings = { ...DEFAULT_THEME_SETTINGS };
+let welcomeSuggestionsLayout = null;
 const sidebarElementsCache = new Map();
 let renderSidebarTimer = null;
 let renderSidebarRequested = false;
@@ -4415,10 +4425,6 @@ function populateElements() {
     elements.cancelSettingsBtn = document.getElementById('cancel-settings-btn');
     elements.weeklyTimerDisplay = document.getElementById('weekly-timer-display');
     elements.editUsernameInput = document.getElementById('edit-username');
-    elements.themeSettingsPage = document.getElementById('theme-settings-page');
-    elements.fontDropdown = document.getElementById('font-dropdown');
-    elements.fontTrigger = document.getElementById('font-trigger');
-    elements.fontMenu = document.getElementById('font-menu');
     elements.chatLoaderBar = document.getElementById('chat-loader-bar');
     elements.themePresetSelector = document.getElementById('theme-preset-selector');
     elements.taskPresetDropdown = document.getElementById('task-preset-dropdown');
@@ -4477,43 +4483,57 @@ if (SpeechRecognition) {
     };
 }
 
-// 工具函数
-const FONT_MAP = {
-    system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI", "Segoe UI Symbol"',
-    serif: 'Georgia, "Times New Roman", Times, serif',
-    monospace: '"Fira Code", "Source Code Pro", "Courier New", monospace',
-    cursive_kai: '"Kaiti SC", "KaiTi", "STKaiti", "BiauKai", "DFKai-SB", serif'
-};
+function syncHighlightTheme(preset = 'light') {
+    const normalizedPreset = preset === 'dark' ? 'dark' : 'light';
+    const href = normalizedPreset === 'dark' ? '/libs/github-dark.min.css' : '/libs/github.min.css';
+    window.__PREFERRED_HLJS_THEME__ = href;
 
-async function applyTheme(themeSettings) {
-    if (!themeSettings) {
-        document.documentElement.setAttribute('data-theme', 'light');
-        document.documentElement.style.setProperty('--app-font-family', FONT_MAP['system']);
-        reloadCanvasDrawerPreview();
-        fileViewer.reloadForTheme();
-        return;
-    };
+    let link = document.getElementById('hljs-theme');
+    if (!link) {
+        link = document.createElement('link');
+        link.id = 'hljs-theme';
+        link.rel = 'stylesheet';
+        document.head.appendChild(link);
+    }
 
-    const { font, preset } = themeSettings;
-
-    document.documentElement.style.setProperty('--chat-area-background', 'var(--main-bg)');
-    document.documentElement.setAttribute('data-theme', preset || 'light');
-
-    // 应用字体
-    const fontFamily = FONT_MAP[font] || FONT_MAP['system'];
-    document.documentElement.style.setProperty('--app-font-family', fontFamily);
-    reloadCanvasDrawerPreview();
-    fileViewer.reloadForTheme();
-
-    if (font && font !== 'system') {
-        try {
-            await document.fonts.ready;
-            await new Promise(resolve => setTimeout(resolve, 100));
-        } catch (error) {
-            console.warn('Font loading check failed:', error);
-        }
+    if (link.getAttribute('href') !== href) {
+        link.setAttribute('href', href);
     }
 }
+
+const themeController = createThemeController({
+    onChange: applyResolvedTheme,
+    nativeTheme: Capacitor.getPlatform() === 'android' && Capacitor.isPluginAvailable('SystemTheme')
+        ? registerPlugin('SystemTheme') : null
+});
+
+function applyResolvedTheme(nextPreset) {
+    const root = document.documentElement;
+    // 切换的这一帧暂停过渡，明暗颜色立即生效；样式结算后恢复交互过渡。
+    const switching = root.getAttribute('data-theme') !== nextPreset;
+    if (switching) root.classList.add('theme-switching');
+    root.setAttribute('data-theme', nextPreset);
+    if (switching) {
+        void root.offsetWidth;
+        root.classList.remove('theme-switching');
+    }
+    syncHighlightTheme(nextPreset);
+    requestAnimationFrame(resizeMessageInputToContent);
+    reloadCanvasDrawerPreview();
+    fileViewer.reloadForTheme();
+}
+
+async function applyTheme(themeSettings) {
+    const settings = readThemeSettings(themeSettings);
+    const { font, preset } = settings;
+    document.documentElement.setAttribute('data-theme-preset', normalizeThemePreset(preset));
+    document.documentElement.setAttribute('data-app-font', font);
+    applyResolvedTheme(themeController.setPreset(preset));
+    elements.themePresetSelector?.querySelectorAll('.theme-preset-btn').forEach(button => {
+        button.classList.toggle('active', button.dataset.theme === preset);
+    });
+}
+
 
 const LOCAL_THEME_OVERRIDE_WINDOW = 90 * 1000;
 
@@ -4528,8 +4548,8 @@ async function applyUserPreferencesFromProfile(user, options = {}) {
         respectRecentLocalTheme = true
     } = options;
 
-    const themeSettings = user.theme_settings;
-    if (themeSettings) {
+    if (user.theme_settings) {
+        const themeSettings = readThemeSettings(user.theme_settings);
         try {
             const serverThemeStr = JSON.stringify(themeSettings);
             const localThemeStr = localStorage.getItem('userThemeSettings');
@@ -4539,11 +4559,10 @@ async function applyUserPreferencesFromProfile(user, options = {}) {
             const withinLocalWindow = respectRecentLocalTheme && updatedAt > 0
                 && (Date.now() - updatedAt) < LOCAL_THEME_OVERRIDE_WINDOW;
 
-            const shouldApply = forceApplyTheme ||
-                (withinLocalWindow && localThemeStr !== serverThemeStr) ||
-                (!withinLocalWindow && localThemeStr !== serverThemeStr);
-
-            if (shouldApply) {
+            if (withinLocalWindow && localThemeStr && localThemeStr !== serverThemeStr) {
+                user.theme_settings = readThemeSettings(localThemeStr);
+                await applyTheme(user.theme_settings);
+            } else if (forceApplyTheme || localThemeStr !== serverThemeStr) {
                 await applyTheme(themeSettings);
                 localStorage.setItem('userThemeSettings', serverThemeStr);
                 if (themeSettings.preset) {
@@ -8404,33 +8423,6 @@ function setupSettingsModalUI() {
                 const name = currentUser.username || currentUser.email;
                 createInitialAvatar(avatarWrapper, name);
             }
-
-            originalThemeSettings = currentUser.theme_settings ? { ...currentUser.theme_settings } : { font: 'system', background_url: null };
-
-            elements.themeSettingsPage.querySelectorAll('button, select').forEach(el => el.disabled = false);
-
-            if (elements.fontMenu) {
-                const fontValue = originalThemeSettings.font || 'system';
-                const activeItem = elements.fontMenu.querySelector(`[data-value="${fontValue}"]`);
-                if (activeItem) {
-                    elements.fontMenu.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('active'));
-                    activeItem.classList.add('active');
-                    const fontText = elements.fontTrigger.querySelector('.dropdown-text');
-                    if (fontText) {
-                        fontText.textContent = activeItem.textContent;
-                        fontText.dataset.i18nKey = activeItem.dataset.i18nKey;
-                    }
-                }
-            }
-
-            const themeBtns = elements.themePresetSelector.querySelectorAll('.theme-preset-btn');
-            themeBtns.forEach(btn => btn.classList.remove('active'));
-
-            const currentPreset = originalThemeSettings.preset || 'light';
-            const activeBtn = Array.from(themeBtns).find(btn => btn.dataset.theme === currentPreset);
-            if (activeBtn) {
-                activeBtn.classList.add('active');
-            }
         } else {
             guestProfileSection.style.display = 'block';
             userProfileSection.style.display = 'none';
@@ -8462,25 +8454,6 @@ function setupSettingsModalUI() {
                 }
                 updateUsageDisplay();
             } catch (_) { }
-
-            const currentGuestPreset = guestThemeSettings.preset || 'light';
-            elements.themePresetSelector.querySelectorAll('.theme-preset-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.theme === currentGuestPreset);
-            });
-
-            if (elements.fontMenu) {
-                const fontValue = guestThemeSettings.font || 'system';
-                const activeItem = elements.fontMenu.querySelector(`[data-value="${fontValue}"]`);
-                if (activeItem) {
-                    elements.fontMenu.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('active'));
-                    activeItem.classList.add('active');
-                    const fontText = elements.fontTrigger.querySelector('.dropdown-text');
-                    if (fontText) {
-                        fontText.textContent = activeItem.textContent;
-                        fontText.dataset.i18nKey = activeItem.dataset.i18nKey;
-                    }
-                }
-            }
         }
 
         try {
@@ -9975,11 +9948,10 @@ async function applyAuthenticatedSession(result, options = {}) {
     routeManager.resetAuthMode();
     clearPendingOAuthState();
 
+    currentUser.theme_settings = readThemeSettings(currentUser.theme_settings);
     await applyTheme(currentUser.theme_settings);
-
-    if (currentUser.theme_settings?.preset) {
-        localStorage.setItem('userThemePreset', currentUser.theme_settings.preset);
-    }
+    localStorage.setItem('userThemeSettings', JSON.stringify(currentUser.theme_settings));
+    localStorage.setItem('userThemePreset', currentUser.theme_settings.preset);
 
     if (currentUser.language) {
         localStorage.setItem('selectedLanguage', currentUser.language);
@@ -10005,7 +9977,7 @@ async function applyAuthenticatedSession(result, options = {}) {
     localStorage.removeItem('guest_api_key_toggle');
     localStorage.removeItem('guest_api_key_tier');
     guestUsageStats = { count: 0, limit: GUEST_LIMIT, loaded: false };
-    guestThemeSettings = { preset: 'light', font: 'system' };
+    guestThemeSettings = { ...DEFAULT_THEME_SETTINGS };
     Object.keys(localStorage).forEach(key => {
         if (key.startsWith('pending_chat_')) {
             localStorage.removeItem(key);
@@ -10061,14 +10033,7 @@ async function applyAuthenticatedSession(result, options = {}) {
                 .catch(() => finalizePostLoginUI(false));
         } else {
             try {
-                const browserLang = navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || 'en';
-                const defaultLang = (browserLang && (browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK'))) ? 'zh-TW'
-                    : (browserLang && browserLang.startsWith('zh')) ? 'zh-CN'
-                        : (browserLang && browserLang.startsWith('ja')) ? 'ja'
-                            : (browserLang && browserLang.startsWith('ko')) ? 'ko'
-                                : (browserLang && browserLang.startsWith('es')) ? 'es'
-                                    : (browserLang && browserLang.startsWith('en')) ? 'en'
-                                        : 'en';
+                const defaultLang = getBrowserLanguage();
                 localStorage.setItem('selectedLanguage', defaultLang);
                 currentUser.language = defaultLang;
                 try {
@@ -10331,12 +10296,7 @@ async function logout() {
 
             setTimeout(() => {
                 // 应用浏览器默认语言
-                const browserLang = navigator.language || navigator.languages[0] || 'en';
-                const defaultLang = browserLang.startsWith('zh') ? 'zh-CN' :
-                    browserLang.startsWith('ja') ? 'ja' :
-                        browserLang.startsWith('ko') ? 'ko' :
-                            browserLang.startsWith('es') ? 'es' :
-                                browserLang.startsWith('en') ? 'en' : 'en';
+                const defaultLang = getBrowserLanguage();
 
                 applyLanguage(defaultLang).then(() => {
                     intentAnalyzer.clearKeywordCache();
@@ -10362,7 +10322,7 @@ async function logout() {
             }, 100);
         });
 
-        applyTheme({ font: 'system', background_url: null }).catch(console.error);
+        applyTheme(DEFAULT_THEME_SETTINGS).catch(console.error);
 
         const settingsModal = document.getElementById('settings-modal-overlay');
         if (settingsModal.classList.contains('visible')) {
@@ -10464,13 +10424,6 @@ async function checkSession() {
                     }
                 }
 
-                if (result.user.theme_settings) {
-                    asyncStorage.setItem('userThemeSettings', JSON.stringify(result.user.theme_settings));
-                    if (result.user.theme_settings.preset) {
-                        asyncStorage.setItem('userThemePreset', result.user.theme_settings.preset);
-                    }
-                }
-
                 await applyUserPreferencesFromProfile(currentUser);
             }
         }).catch((error) => {
@@ -10517,13 +10470,6 @@ async function checkSession() {
                 updateCurrentPasswordPlaceholderInput();
                 refreshSecurityMfaToggleFromUser?.();
                 simpleCache.set(`user_session_${sessionId}`, result.user, 90000);
-
-                if (currentUser.theme_settings) {
-                    if (currentUser.theme_settings.preset) {
-                        asyncStorage.setItem('userThemePreset', currentUser.theme_settings.preset);
-                    }
-                    asyncStorage.setItem('userThemeSettings', JSON.stringify(currentUser.theme_settings));
-                }
 
                 if (currentUser.language) {
                     asyncStorage.setItem('selectedLanguage', currentUser.language);
@@ -11640,18 +11586,20 @@ function showEmptyState(forceLanguage = null) {
     }
     welcomePageShown = true;
     elements.chatContainer.innerHTML = `
-        <div class="empty-state">
-            <h2>${t(currentLang, 'ui.welcomeToLittleAIBox')}</h2>
-            <p>${t(currentLang, 'ui.startFromHereOrAskAnyQuestion')}</p>
+        <div class="empty-state empty-state--entering">
+            <h2 data-i18n-key="ui.welcomeToLittleAIBox">${t(currentLang, 'ui.welcomeToLittleAIBox')}</h2>
+            <p data-i18n-key="ui.startFromHereOrAskAnyQuestion">${t(currentLang, 'ui.startFromHereOrAskAnyQuestion')}</p>
             <div class="empty-state-suggestions">
-                <button class="suggestion-chip">${t(currentLang, 'ui.suggestion1')}</button>
-                <button class="suggestion-chip">${t(currentLang, 'ui.suggestion2')}</button>
-                <button class="suggestion-chip">${t(currentLang, 'ui.suggestion3')}</button>
-                <button class="suggestion-chip">${t(currentLang, 'ui.suggestion4')}</button>
+                <button type="button" class="suggestion-chip ui-outlined-button">${WELCOME_SUGGESTION_ICONS.creativity}<span class="suggestion-label" data-i18n-key="ui.suggestion1">${t(currentLang, 'ui.suggestion1')}</span></button>
+                <button type="button" class="suggestion-chip ui-outlined-button">${WELCOME_SUGGESTION_ICONS.life}<span class="suggestion-label" data-i18n-key="ui.suggestion2">${t(currentLang, 'ui.suggestion2')}</span></button>
+                <button type="button" class="suggestion-chip ui-outlined-button">${WELCOME_SUGGESTION_ICONS.code}<span class="suggestion-label" data-i18n-key="ui.suggestion3">${t(currentLang, 'ui.suggestion3')}</span></button>
+                <button type="button" class="suggestion-chip ui-outlined-button">${WELCOME_SUGGESTION_ICONS.learning}<span class="suggestion-label" data-i18n-key="ui.suggestion4">${t(currentLang, 'ui.suggestion4')}</span></button>
             </div>
         </div>
     `;
 
+    welcomeSuggestionsLayout ??= createWelcomeSuggestionsLayout(elements.chatContainer);
+    welcomeSuggestionsLayout.update();
     elements.chatContainer.style.overflowY = 'hidden';
     if (elements.chatContainer && elements.chatContainer.dataset) {
         elements.chatContainer.dataset.view = 'welcome';
@@ -11663,7 +11611,7 @@ function showEmptyState(forceLanguage = null) {
 
     elements.chatContainer.querySelectorAll('.suggestion-chip').forEach(chip => {
         chip.addEventListener('click', () => {
-            elements.messageInput.value = chip.textContent;
+            elements.messageInput.value = chip.querySelector('.suggestion-label').textContent;
             elements.messageInput.dispatchEvent(new Event('input'));
             sendMessage();
         });
@@ -11780,9 +11728,18 @@ async function handleLeaveTemporaryChat(skipProcessingCheck = false) {
     return true;
 }
 
+function resizeMessageInputToContent() {
+    const input = elements.messageInput;
+    if (!input?.clientWidth) return;
+    const previousScroll = input.scrollTop;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+    input.scrollTop = previousScroll;
+}
+
 function clearInputAndAttachments(clearAttachmentsArray = false) {
     elements.messageInput.value = '';
-    elements.messageInput.style.height = 'auto';
+    resizeMessageInputToContent();
     elements.messageInput.classList.remove('slash-command-active');
     if (elements.messageInputHighlight) {
         elements.messageInputHighlight.innerHTML = '';
@@ -14301,8 +14258,7 @@ function restoreDraftForChat(chatId = currentChatId) {
 
     if (elements.messageInput) {
         elements.messageInput.value = draft.text || '';
-        elements.messageInput.style.height = 'auto';
-        elements.messageInput.style.height = `${elements.messageInput.scrollHeight}px`;
+        resizeMessageInputToContent();
     }
 
     if (Array.isArray(draft.attachments)) {
@@ -20852,55 +20808,68 @@ function resetCharCountTimer() {
     }, 5000);
 }
 
-async function savePresetAndFont(type, isBackgroundSync = false) {
-    if (!currentUser) return;
+// Keep the public profile API's full preference object. Serialize writes so
+// a slower earlier response cannot overwrite the next font or theme choice.
+let pendingPreferenceSave = Promise.resolve();
 
-    const toastMessage = type === 'preset' ? getToastMessage('toast.themeSettingsAutoSaved') : getToastMessage('toast.fontSettingsAutoSaved');
+function queuePreferenceSave(write) {
+    const task = pendingPreferenceSave.then(write);
+    pendingPreferenceSave = task.catch(() => {});
+    return task;
+}
 
-    try {
-        const newPreset = elements.themePresetSelector.querySelector('.theme-preset-btn.active')?.dataset.theme || 'light';
-        const activeFontItem = elements.fontMenu?.querySelector('.dropdown-item.active');
-        const newFont = activeFontItem?.dataset.value || 'system';
-
-        const newThemeSettings = {
-            preset: newPreset,
-            font: newFont,
-            background_url: null
-        };
-
-        const updateTimestamp = Date.now();
-        localStorage.setItem('userThemeSettingsUpdatedAt', String(updateTimestamp));
-        localStorage.setItem('userThemeSettings', JSON.stringify(newThemeSettings));
-        localStorage.setItem('userThemePreset', newThemeSettings.preset);
-
-        if (!isBackgroundSync) {
-            showToast(toastMessage, 'success');
-        }
-
-        // 后台同步到服务器
+function syncAccountAppearance(settings) {
+    const owner = sessionId;
+    const snapshot = JSON.stringify(settings);
+    const stillCurrent = () => currentUser && owner === sessionId
+        && localStorage.getItem('userThemeSettings') === snapshot;
+    return queuePreferenceSave(async () => {
+        if (!stillCurrent()) return { cancelled: true };
         const result = await makeAuthRequest('update-profile', {
-            theme_settings: newThemeSettings
-        }, { isBackgroundSync });
+            theme_settings: settings
+        }, { isBackgroundSync: true });
+        if (!stillCurrent()) return { cancelled: true };
+        if (!result.success) throw new Error(result.error || getToastMessage('errors.saveSettingsFailed'));
+        localStorage.removeItem('userThemeSettingsUpdatedAt');
+        void backupImportantSettings().catch(error => console.warn('Appearance backup failed:', error));
+        return result;
+    });
+}
 
-        if (result.success) {
-            currentUser.theme_settings = newThemeSettings;
-            originalThemeSettings = { ...newThemeSettings };
-
-            localStorage.removeItem('userThemeSettingsUpdatedAt');
-            backupImportantSettings().catch(error => {
-                console.error('Failed to backup settings after save:', error);
-            });
-        } else {
-            throw new Error(result.error || getToastMessage('errors.saveSettingsFailed'));
-        }
-    } catch (error) {
-        // 后台同步失败时静默处理
-        if (isBackgroundSync) {
-            console.warn('Background theme sync failed, will retry later:', error);
-        } else {
-            console.error('Theme save failed, will retry on next launch:', error);
-        }
+async function saveAppearance(change) {
+    const { font, preset } = readThemeSettings({
+        font: change.font ?? document.documentElement.dataset.appFont,
+        preset: change.preset ?? document.documentElement.dataset.themePreset
+    });
+    const settings = { preset, font, background_url: null };
+    if (currentUser) {
+        currentUser.theme_settings = settings;
+        localStorage.setItem('userThemeSettingsUpdatedAt', String(Date.now()));
+        localStorage.setItem('userThemeSettings', JSON.stringify(settings));
+        localStorage.setItem('userThemePreset', preset);
+        persistCurrentUserCache();
+    } else {
+        guestThemeSettings = settings;
+        localStorage.setItem('guestThemeSettings', JSON.stringify(settings));
     }
+    const owner = sessionId;
+    await applyTheme(settings);
+    if (sessionId !== owner) return { cancelled: true };
+    if (!currentUser) return { success: true };
+    return syncAccountAppearance(settings);
+}
+
+function refreshLanguageSelection() {
+    const lang = getCurrentLanguage();
+    const root = document.getElementById('language-settings-page');
+    if (!root) return;
+    root.querySelectorAll('.language-btn').forEach(button => {
+        const active = button.dataset.lang === lang;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+    });
+    const language = root.querySelector('.language-btn.active .language-name')?.textContent || lang;
+    root.querySelector('#settings-current-language').textContent = getToastMessage('ui.currentLanguage', { language });
 }
 
 let isClearingCache = false;
@@ -21114,7 +21083,7 @@ function setupEventListeners() {
 
                     if (currentUser && localStorage.getItem('userThemeSettingsUpdatedAt')) {
                         syncTasks.push(
-                            savePresetAndFont('preset', true).catch(err =>
+                            syncAccountAppearance(readThemeSettings(localStorage.getItem('userThemeSettings'))).catch(err =>
                                 console.error('Background theme sync failed:', err)
                             )
                         );
@@ -21956,11 +21925,19 @@ function setupEventListeners() {
         resetCharCountTimer();
     }, 250);
 
+    // Reflow long placeholders and drafts when the available chat width changes.
+    if (typeof ResizeObserver === 'function') {
+        let previousWidth = 0;
+        const observer = new ResizeObserver(([entry]) => {
+            const width = entry.contentRect.width;
+            if (width === previousWidth) return;
+            previousWidth = width;
+            requestAnimationFrame(resizeMessageInputToContent);
+        });
+        observer.observe(elements.messageInput.parentElement);
+    }
     elements.messageInput.addEventListener('input', () => {
-        elements.messageInput.style.height = 'auto';
-        const scrollHeight = elements.messageInput.scrollHeight;
-        const newHeight = Math.min(scrollHeight, 200);
-        elements.messageInput.style.height = newHeight + 'px';
+        resizeMessageInputToContent();
 
         updateSendButton();
         debouncedInputHandler();
@@ -22725,6 +22702,23 @@ function setupEventListeners() {
     elements.logoutBtn.addEventListener('click', logout);
 
     const settingsModalEl = document.getElementById('settings-modal');
+    initializeThemeDropdown(settingsModalEl);
+    const fontSettings = initializeFontSettings(settingsModalEl, {
+        getContext: () => sessionId,
+        savePreference: font => saveAppearance({ font }),
+        translate: getToastMessage,
+        notify: showToast
+    });
+    refreshLanguageSelection();
+    onAfterLanguageApplied(() => {
+        refreshLanguageSelection();
+        fontSettings.refresh();
+        requestAnimationFrame(resizeMessageInputToContent);
+        if (elements.chatContainer?.dataset.view === 'welcome') {
+            elements.chatContainer.dataset.lang = getCurrentLanguage();
+            welcomeSuggestionsLayout?.update();
+        }
+    });
     const settingsNavItems = settingsModalEl.querySelectorAll('.settings-nav-item');
     const settingsPages = settingsModalEl.querySelectorAll('.settings-page');
 
@@ -22762,15 +22756,7 @@ function setupEventListeners() {
                 lastSettingsPage = pageId;
 
                 if (pageId === 'language') {
-                    const languageSelector = targetPage.querySelector('.language-selector');
-                    if (languageSelector) {
-                        const currentLang = currentUser
-                            ? (currentUser.language || localStorage.getItem('selectedLanguage') || getCurrentLanguage())
-                            : (localStorage.getItem('selectedLanguage') || getCurrentLanguage());
-                        languageSelector.querySelectorAll('.language-btn').forEach(btn => {
-                            btn.classList.toggle('active', btn.dataset.lang === currentLang);
-                        });
-                    }
+                    refreshLanguageSelection();
                 } else if (pageId === 'about') {
                     updateAboutPageUI();
                     markVersionUpdateAsSeen();
@@ -22809,96 +22795,50 @@ function setupEventListeners() {
         }
     });
 
-    // 语言选择按钮事件处理
-    let isLanguageSwitching = false;
-    document.addEventListener('click', async (e) => {
-        const languageBtn = e.target.closest('.language-btn');
-        if (!languageBtn) return;
+    // A late translation must not take over a different account or a newer selection.
+    let languageRevision = 0;
+    settingsModalEl.querySelector('.language-selector').addEventListener('click', async event => {
+        const button = event.target.closest('.language-btn');
+        if (!button) return;
+        const selectedLang = button.dataset.lang;
+        const owner = sessionId;
+        const revision = ++languageRevision;
+        const canApply = () => owner === sessionId && revision === languageRevision;
+        if (selectedLang === getCurrentLanguage() && document.documentElement.lang === selectedLang) return;
+        const applied = await applyLanguage(selectedLang, { canApply });
+        if (!canApply()) return;
+        if (!applied) {
+            showToast(getToastMessage('toast.operationFailed'), 'error');
+            return;
+        }
 
-        const languageSelector = languageBtn.closest('.language-selector');
-        if (!languageSelector) return;
+        intentAnalyzer.clearKeywordCache();
+        localStorage.setItem('selectedLanguage', selectedLang);
+        if (currentUser) {
+            currentUser.language = selectedLang;
+            persistCurrentUserCache();
+        } else {
+            try { sessionStorage.setItem('guest_selectedLanguage', selectedLang); } catch (_) { }
+        }
+        refreshSettingsI18nTexts();
+        slashCommandCacheReady = false;
+        slashCommandCache = [];
+        scheduleRenderSidebar();
+        renderModelMenu();
+        showToast(getToastMessage('toast.languageSettingsSaved'), 'success');
 
-        const selectedLang = languageBtn.dataset.lang;
-        if (isLanguageSwitching) return;
-        isLanguageSwitching = true;
-
-        languageSelector.querySelectorAll('.language-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        languageBtn.classList.add('active');
-
-        // 应用语言设置
-        if (typeof applyLanguage === 'function') {
-            welcomePageShown = false;
-
-            try {
-                await applyLanguage(selectedLang);
-
-                intentAnalyzer.clearKeywordCache();
-
-                // 立即更新语言设置
-                if (currentUser) {
-                    localStorage.setItem('selectedLanguage', selectedLang);
-                    currentUser.language = selectedLang;
-                    localStorage.setItem(`user_cache_${sessionId}`, JSON.stringify(sanitizeUserForCache(currentUser)));
-                } else {
-                    try { sessionStorage.setItem('guest_selectedLanguage', selectedLang); } catch (_) { }
-                    try { localStorage.setItem('selectedLanguage', selectedLang); } catch (_) { }
-                }
+        if (currentUser) {
+            refreshSlashLibraryUi().catch(() => { });
+            checkPasswordChangeStatus().catch(err => console.error(getToastMessage('console.passwordChangeStatusFailed'), err));
+            updateWeeklyReportUIState();
+            updateWeeklyTimer();
+            queuePreferenceSave(async () => {
+                if (!canApply()) return;
+                await makeAuthRequest('update-language', { language: selectedLang });
+                if (!canApply()) return;
+                notifyBackendCacheInvalidation('language_changed', { language: selectedLang });
                 refreshSettingsI18nTexts();
-                slashCommandCacheReady = false;
-                slashCommandCache = [];
-                if (currentUser) {
-                    refreshSlashLibraryUi().catch(() => { });
-                }
-
-                // 立即更新欢迎页面和侧边栏
-                if (currentChatId === null) {
-                    requestAnimationFrame(() => {
-                        showEmptyState(false, selectedLang);
-                        if (isWelcomePage) {
-                            elements.chatContainer.style.overflowY = 'hidden';
-                        }
-                    });
-                }
-            } catch (error) {
-                console.error('Language switch failed:', error);
-            } finally {
-                isLanguageSwitching = false;
-            }
-
-            // 更新侧边栏菜单文本
-            scheduleRenderSidebar();
-
-            await new Promise(resolve => setTimeout(resolve, 100));
-            showToast(getToastMessage('toast.languageSettingsSaved'), 'success');
-
-            if (currentUser) {
-                // 注册用户
-                makeAuthRequest('update-language', { language: selectedLang }).then(() => {
-                    notifyBackendCacheInvalidation('language_changed', { language: selectedLang });
-                    refreshSettingsI18nTexts();
-                }).catch(error => {
-                    console.error('Language sync to server failed:', error);
-                });
-            } else {
-                // 访客
-                notifyBackendCacheInvalidation('guest_language_updated', { language: selectedLang });
-                refreshSettingsI18nTexts();
-            }
-
-            if (currentUser) {
-                setTimeout(() => {
-                    checkPasswordChangeStatus().catch(err => console.error(`${getToastMessage('console.passwordChangeStatusFailed')}:`, err));
-                    updateWeeklyReportUIState();
-                    updateWeeklyTimer();
-                    renderModelMenu();
-                }, 100);
-            } else {
-                setTimeout(() => {
-                    renderModelMenu();
-                }, 100);
-            }
+            }).catch(error => console.error('Language sync failed:', error));
         }
     });
 
@@ -23323,103 +23263,17 @@ function setupEventListeners() {
         }
     });
 
-    elements.themePresetSelector.addEventListener('click', async (e) => {
-        const targetBtn = e.target.closest('.theme-preset-btn');
-        if (!targetBtn || targetBtn.disabled) return;
-
-        const selectedTheme = targetBtn.dataset.theme;
-        elements.themePresetSelector.querySelectorAll('.theme-preset-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        targetBtn.classList.add('active');
-
-        const currentSettings = currentUser ? (currentUser.theme_settings || {}) : guestThemeSettings;
-        currentSettings.preset = selectedTheme;
-        currentSettings.background_url = null;
-
-        await applyTheme(currentSettings);
-
-        if (currentUser) {
-            notifyBackendCacheInvalidation('theme_updated', { preset: selectedTheme });
-            await savePresetAndFont('preset');
-        } else {
-            guestThemeSettings.preset = selectedTheme;
-            guestThemeSettings.background_url = null;
-            localStorage.setItem('guestThemeSettings', JSON.stringify(guestThemeSettings));
-            notifyBackendCacheInvalidation('guest_theme_updated', { preset: selectedTheme });
-            try { showToast(getToastMessage('toast.themeSettingsAutoSaved'), 'success'); } catch (_) { }
+    elements.themePresetSelector.addEventListener('click', async event => {
+        const option = event.target.closest('.theme-preset-btn');
+        if (!option || option.disabled || option.classList.contains('active')) return;
+        try {
+            const result = await saveAppearance({ preset: option.dataset.theme });
+            if (!result?.cancelled) showToast(getToastMessage('toast.themeSettingsAutoSaved'), 'success');
+        } catch (error) {
+            console.warn('Theme sync failed:', error);
+            showToast(getToastMessage('errors.saveSettingsFailed'), 'error');
         }
     });
-
-    // 字体选择
-    if (elements.fontTrigger && elements.fontMenu) {
-        const fontText = elements.fontTrigger.querySelector('.dropdown-text');
-        if (!fontText) {
-            console.warn('Font dropdown text element not found');
-            return;
-        }
-
-        // 点击触发器打开/关闭下拉菜单
-        elements.fontTrigger.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isOpen = elements.fontMenu.classList.contains('show');
-
-            // 关闭其他下拉菜单
-            closeAllDropdowns();
-
-            if (!isOpen) {
-                elements.fontMenu.classList.add('show');
-                elements.fontTrigger.classList.add('active');
-            }
-        });
-
-        // 点击下拉选项
-        elements.fontMenu.addEventListener('click', async (e) => {
-            const item = e.target.closest('.dropdown-item');
-            if (!item) return;
-
-            const value = item.dataset.value;
-            const text = item.textContent;
-
-            // 更新显示文本
-            fontText.textContent = text;
-            fontText.dataset.i18nKey = item.dataset.i18nKey;
-
-            // 更新活动状态
-            elements.fontMenu.querySelectorAll('.dropdown-item').forEach(el => el.classList.remove('active'));
-            item.classList.add('active');
-
-            // 应用字体设置
-            const currentSettings = currentUser ? (currentUser.theme_settings || {}) : guestThemeSettings;
-            currentSettings.font = value;
-            await applyTheme(currentSettings);
-
-            // 如果当前在欢迎页面，确保滚动条正确隐藏
-            if (currentChatId === null && isWelcomePage) {
-                elements.chatContainer.style.overflowY = 'hidden';
-            }
-
-            if (currentUser) {
-                notifyBackendCacheInvalidation('theme_updated', { font: value });
-                await savePresetAndFont('font');
-            } else {
-                guestThemeSettings.font = value;
-                localStorage.setItem('guestThemeSettings', JSON.stringify(guestThemeSettings));
-                notifyBackendCacheInvalidation('guest_theme_updated', { font: value });
-                try { showToast(getToastMessage('toast.fontSettingsAutoSaved'), 'success'); } catch (_) { }
-            }
-
-            // 关闭下拉菜单
-            closeDropdown(elements.fontMenu);
-        });
-
-        // 点击外部关闭下拉菜单
-        document.addEventListener('click', (e) => {
-            if (elements.fontDropdown && !elements.fontDropdown.contains(e.target)) {
-                closeDropdown(elements.fontMenu);
-            }
-        });
-    }
 
     // AI参数预设 - 自定义下拉组件
     if (elements.taskPresetTrigger && elements.taskPresetMenu) {
@@ -25154,7 +25008,6 @@ async function initialize() {
         sessionId = localStorage.getItem('sessionId');
 
         let savedLanguage = null;
-        let appliedTheme = false;
 
         try {
             const forceReloadLanguage = localStorage.getItem('forceReloadLanguage');
@@ -25172,15 +25025,7 @@ async function initialize() {
             if (savedLanguage) {
                 try { await applyLanguage(savedLanguage); } catch (_) { }
             } else if (!sessionId) {
-                const browserLang = navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || 'en';
-                const defaultLang = (browserLang && (browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK'))) ? 'zh-TW'
-                    : (browserLang && browserLang.startsWith('zh')) ? 'zh-CN'
-                        : (browserLang && browserLang.startsWith('ja')) ? 'ja'
-                            : (browserLang && browserLang.startsWith('ko')) ? 'ko'
-                                : (browserLang && browserLang.startsWith('es')) ? 'es'
-                                    : (browserLang && browserLang.startsWith('en')) ? 'en'
-                                        : 'en';
-                try { await applyLanguage(defaultLang); } catch (_) { }
+                try { await applyLanguage(getBrowserLanguage()); } catch (_) { }
             }
 
             try {
@@ -25188,27 +25033,11 @@ async function initialize() {
             } catch (_) { }
 
             if (sessionId) {
-                const savedUserTheme = localStorage.getItem('userThemeSettings');
-                if (savedUserTheme) {
-                    try {
-                        const userTheme = JSON.parse(savedUserTheme);
-                        await applyTheme(userTheme);
-                        appliedTheme = true;
-                    } catch (e) {
-                        localStorage.removeItem('userThemeSettings');
-                    }
-                }
+                const saved = localStorage.getItem('userThemeSettings');
+                await applyTheme(saved || { preset: localStorage.getItem('userThemePreset') });
             } else {
-                const savedGuestTheme = localStorage.getItem('guestThemeSettings');
-                if (savedGuestTheme) {
-                    try {
-                        guestThemeSettings = JSON.parse(savedGuestTheme);
-                        await applyTheme(guestThemeSettings);
-                        appliedTheme = true;
-                    } catch (e) {
-                        localStorage.removeItem('guestThemeSettings');
-                    }
-                }
+                guestThemeSettings = readThemeSettings(localStorage.getItem('guestThemeSettings'));
+                await applyTheme(guestThemeSettings);
             }
         } catch (e) {
             console.warn('Failed to apply provisional language/theme:', e);
@@ -25259,80 +25088,19 @@ async function initialize() {
         const serverLang = currentUser?.language;
 
         if (resolvedWithinWindow && sessionValid) {
-            const serverTheme = currentUser?.theme_settings;
-
-            if (serverTheme) {
-                const localThemeStr = localStorage.getItem('userThemeSettings');
-                const serverThemeStr = JSON.stringify(serverTheme);
-                const localUpdatedAt = Number(localStorage.getItem('userThemeSettingsUpdatedAt') || '0');
-                const preferLocalShortWindow = Date.now() - localUpdatedAt < 90 * 1000;
-
-                if (!appliedTheme) {
-                    if (preferLocalShortWindow && localThemeStr && localThemeStr !== serverThemeStr) {
-                        try {
-                            const localTheme = JSON.parse(localThemeStr);
-                            await applyTheme(localTheme);
-                            appliedTheme = true;
-
-                            makeAuthRequest('update-profile', {
-                                theme_settings: localTheme
-                            }).then(() => {
-                                localStorage.removeItem('userThemeSettingsUpdatedAt');
-                            }).catch(err =>
-                                console.error('Failed to sync local theme on startup:', err)
-                            );
-                        } catch (_) {
-                            await applyTheme(serverTheme);
-                            localStorage.setItem('userThemeSettings', serverThemeStr);
-                            if (serverTheme && serverTheme.preset) {
-                                localStorage.setItem('userThemePreset', serverTheme.preset);
-                            }
-                            localStorage.removeItem('userThemeSettingsUpdatedAt');
-                            appliedTheme = true;
-                        }
-                    } else if (localThemeStr !== serverThemeStr && !preferLocalShortWindow) {
-                        // 本地设置过期，使用服务端设置
-                        await applyTheme(serverTheme);
-                        localStorage.setItem('userThemeSettings', serverThemeStr);
-                        if (serverTheme && serverTheme.preset) {
-                            localStorage.setItem('userThemePreset', serverTheme.preset);
-                        }
-                        localStorage.removeItem('userThemeSettingsUpdatedAt');
-                        appliedTheme = true;
-                    } else {
-                        await applyTheme(serverTheme);
-                        localStorage.setItem('userThemeSettings', serverThemeStr);
-                        if (serverTheme && serverTheme.preset) {
-                            localStorage.setItem('userThemePreset', serverTheme.preset);
-                        }
-                        localStorage.removeItem('userThemeSettingsUpdatedAt');
-                        appliedTheme = true;
-                    }
+            if (currentUser?.theme_settings) {
+                const saved = localStorage.getItem('userThemeSettings');
+                const updatedAt = Number(localStorage.getItem('userThemeSettingsUpdatedAt'));
+                const pending = saved && Date.now() - updatedAt < LOCAL_THEME_OVERRIDE_WINDOW;
+                const settings = readThemeSettings(pending ? saved : currentUser.theme_settings);
+                currentUser.theme_settings = settings;
+                await applyTheme(settings);
+                localStorage.setItem('userThemeSettings', JSON.stringify(settings));
+                localStorage.setItem('userThemePreset', settings.preset);
+                if (pending) {
+                    void syncAccountAppearance(settings).catch(error => console.warn('Appearance sync failed:', error));
                 } else {
-                    if (localThemeStr !== serverThemeStr) {
-                        if (preferLocalShortWindow && localThemeStr) {
-                            try {
-                                const localTheme = JSON.parse(localThemeStr);
-                                makeAuthRequest('update-profile', {
-                                    theme_settings: localTheme
-                                }).then(() => {
-                                    localStorage.removeItem('userThemeSettingsUpdatedAt');
-                                }).catch(err =>
-                                    console.error('Failed to sync local theme on startup:', err)
-                                );
-                            } catch (_) {
-                                localStorage.removeItem('userThemeSettingsUpdatedAt');
-                            }
-                        } else if (!preferLocalShortWindow) {
-                            localStorage.setItem('userThemeSettings', serverThemeStr);
-                            if (serverTheme && serverTheme.preset) {
-                                localStorage.setItem('userThemePreset', serverTheme.preset);
-                            }
-                            localStorage.removeItem('userThemeSettingsUpdatedAt');
-                        }
-                    } else {
-                        localStorage.removeItem('userThemeSettingsUpdatedAt');
-                    }
+                    localStorage.removeItem('userThemeSettingsUpdatedAt');
                 }
             }
 
@@ -25345,14 +25113,7 @@ async function initialize() {
                 }
             } else {
                 // 登录用户未设置语言：按系统/浏览器语言显示并保存到服务器
-                const browserLang = navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || 'en';
-                const defaultLang = (browserLang && (browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK'))) ? 'zh-TW'
-                    : (browserLang && browserLang.startsWith('zh')) ? 'zh-CN'
-                        : (browserLang && browserLang.startsWith('ja')) ? 'ja'
-                            : (browserLang && browserLang.startsWith('ko')) ? 'ko'
-                                : (browserLang && browserLang.startsWith('es')) ? 'es'
-                                    : (browserLang && browserLang.startsWith('en')) ? 'en'
-                                        : 'en';
+                const defaultLang = getBrowserLanguage();
                 localStorage.setItem('selectedLanguage', defaultLang);
                 currentUser.language = defaultLang;
                 try { localStorage.setItem(`user_cache_${sessionId}`, JSON.stringify(sanitizeUserForCache(currentUser))); } catch (_) { }
@@ -25360,15 +25121,7 @@ async function initialize() {
                 try { makeAuthRequest('update-language', { language: defaultLang }); } catch (_) { }
             }
         } else if (!savedLanguage) {
-            const browserLang = navigator.language || (Array.isArray(navigator.languages) && navigator.languages[0]) || 'en';
-            const defaultLang = (browserLang && (browserLang.startsWith('zh-TW') || browserLang.startsWith('zh-HK'))) ? 'zh-TW'
-                : (browserLang && browserLang.startsWith('zh')) ? 'zh-CN'
-                    : (browserLang && browserLang.startsWith('ja')) ? 'ja'
-                        : (browserLang && browserLang.startsWith('ko')) ? 'ko'
-                            : (browserLang && browserLang.startsWith('es')) ? 'es'
-                                : (browserLang && browserLang.startsWith('en')) ? 'en'
-                                    : 'en';
-            await applyLanguage(defaultLang);
+            await applyLanguage(getBrowserLanguage());
         } else {
             await applyLanguage(savedLanguage);
         }

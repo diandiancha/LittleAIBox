@@ -169,8 +169,8 @@ LittleAIBox es perfecto para:
 - **Carga Optimizada**: Caché inteligente de traducciones para cambio instantáneo de idioma
 
 ### 🎨 **Interfaz Hermosa**
-- **Modo Oscuro/Claro**: Cambio de tema sin problemas
-- **Fuentes Personalizadas**: Elige entre fuente del sistema, serif, monoespaciada o elegante cursiva
+- **Apariencia** — Elige el tema claro, oscuro o del sistema y prueba cuatro estilos de letra en Ajustes. Las fuentes del sistema, sin remates, con remates y monoespaciadas dependen del idioma y del dispositivo. El código usa JetBrains Mono, incluida en la aplicación.
+- **Pantalla de bienvenida** — Las cuatro sugerencias se organizan en una o dos columnas según el espacio disponible y el ancho del texto traducido.
 - **Diseño Responsivo**: Perfecto en escritorio, tablet y móvil
 - **Sensación Nativa**: Integración de Capacitor para experiencia móvil nativa
 - **Línea de Tiempo de Conversación**: Navegación de línea de tiempo flotante para acceso rápido a mensajes del asistente
