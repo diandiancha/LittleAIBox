@@ -1,0 +1,326 @@
+/*
+ * 公共按钮：只定义角色、状态与尺寸档位，不出现页面选择器。
+ * 页面与组件只管理宽度、位置和间距；本域尺寸通过覆盖 --ui-* 变量调整。
+ * :root:not(#ui-core) 保持 ID 级优先级，页面布局规则不会覆盖按钮状态。
+ */
+:root {
+    --ui-primary-bg: #2b83ff;
+    --ui-primary-hover-bg: #1677ff;
+    --ui-primary-color: #fff;
+    --ui-primary-disabled-bg: #e2e8f0;
+    --ui-primary-disabled-color: #94a3b8;
+    --ui-secondary-bg: #f0f0f0;
+    --ui-secondary-hover-bg: #e0e0e0;
+    --ui-secondary-color: var(--text-color);
+    --ui-secondary-border: transparent;
+    --ui-secondary-disabled-bg: #f5f5f5;
+    --ui-secondary-disabled-color: #bdbdbd;
+    --ui-secondary-disabled-border: #e0e0e0;
+    --ui-danger-bg: #f44336;
+    --ui-danger-color: var(--ui-text-inverse);
+    --ui-nav-button-radius: 14px;
+    --ui-close-button-size: 34px;
+}
+
+html[data-theme='dark'] {
+    --ui-primary-disabled-bg: #303640;
+    --ui-primary-disabled-color: #7f8b9d;
+    --ui-secondary-bg: #2f3136;
+    --ui-secondary-hover-bg: #3a3d44;
+    --ui-secondary-color: #e5e7eb;
+    --ui-secondary-border: #3f4248;
+    --ui-secondary-disabled-bg: #252528;
+    --ui-secondary-disabled-color: #666;
+    --ui-secondary-disabled-border: #333;
+}
+
+/* ---------- 主按钮：.btn-primary / .ui-primary-button 带最小高度，.ui-primary-surface 只有颜色与状态 ---------- */
+:where(.btn-primary--compact) {
+    --ui-primary-button-height: var(--ui-button-compact-height);
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary) {
+    min-height: var(--ui-primary-button-height);
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ui-primary-bg);
+    color: var(--ui-primary-color);
+    border: 1px solid transparent;
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: var(--ui-button-feedback-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface):hover:not(:active):not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):not(.is-disabled):not(.loading) {
+        background: var(--ui-primary-hover-bg);
+        box-shadow: none;
+    }
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface):is(:active, .is-pressed):not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):not(.is-disabled):not(.loading) {
+    background: var(--ui-primary-hover-bg);
+    transform: var(--ui-button-pressed-transform);
+    box-shadow: none;
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface):focus-visible {
+    outline: 2px solid var(--ui-primary-bg);
+    outline-offset: var(--ui-focus-offset);
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface):is(:disabled, [aria-disabled='true'], .is-disabled):not([aria-busy='true']):not(.loading) {
+    background: var(--ui-primary-disabled-bg);
+    color: var(--ui-primary-disabled-color);
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+:root:not(#ui-core) :is(.ui-primary-button, .btn-primary, .ui-primary-surface):is([aria-busy='true'], .loading) {
+    transform: none;
+    opacity: 1;
+    cursor: progress;
+}
+
+/* ---------- 次级按钮：亮色由各域改为描边，暗色统一回到灰底（暗色规则优先级高于各域变体） ---------- */
+.btn-secondary {
+    background-color: var(--ui-secondary-bg);
+    color: var(--ui-secondary-color);
+}
+
+.btn-secondary:is(:active, .is-pressed):not(:disabled) {
+    background-color: var(--ui-secondary-hover-bg);
+}
+
+html[data-theme='dark'] .btn-secondary {
+    background-color: var(--ui-secondary-bg);
+    color: var(--ui-secondary-color);
+    border: 1px solid var(--ui-secondary-border);
+}
+
+html[data-theme='dark'] .btn-secondary:is(:active, .is-pressed):not(:disabled) {
+    background-color: var(--ui-secondary-hover-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover:not(:disabled) {
+        background-color: var(--ui-secondary-hover-bg);
+    }
+
+    html[data-theme='dark'] .btn-secondary:hover:not(:disabled) {
+        background-color: var(--ui-secondary-hover-bg);
+    }
+}
+
+.btn-secondary:disabled {
+    background-color: var(--ui-secondary-disabled-bg);
+    color: var(--ui-secondary-disabled-color);
+    cursor: not-allowed;
+    border-color: var(--ui-secondary-disabled-border);
+}
+
+html[data-theme='dark'] .btn-secondary:disabled {
+    background-color: var(--ui-secondary-disabled-bg);
+    color: var(--ui-secondary-disabled-color);
+    border-color: var(--ui-secondary-disabled-border);
+    box-shadow: none;
+}
+
+/* ---------- 危险按钮 ---------- */
+.btn-danger {
+    background-color: var(--ui-danger-bg);
+    color: var(--ui-danger-color);
+}
+
+/* ---------- 灰底中性按钮：确认、输入提示、安全、Slash 弹窗与多选栏的取消 ---------- */
+button.ui-dialog-cancel {
+    background-color: var(--ui-dialog-cancel-bg);
+    border: 1px solid transparent;
+    color: var(--ui-text-body);
+    box-shadow: none;
+    cursor: pointer;
+    transition: var(--ui-button-feedback-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    button.ui-dialog-cancel:hover:not(:disabled) {
+        background-color: var(--ui-dialog-cancel-hover-bg);
+    }
+}
+
+button.ui-dialog-cancel:is(:active, .is-pressed):not(:disabled) {
+    background-color: var(--ui-dialog-cancel-hover-bg);
+    transform: var(--ui-button-pressed-transform);
+}
+
+button.ui-dialog-cancel:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+button.ui-dialog-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- 小按钮：面板内检查、清空、选择、导出与复制 ---------- */
+.ui-message-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 4px;
+    min-height: var(--ui-message-action-height);
+    padding: 4px 8px;
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-control-border);
+    border-radius: var(--ui-radius-small);
+    color: var(--text-color);
+    box-shadow: var(--ui-shadow-control);
+    font-size: var(--ui-font-action);
+    font-weight: var(--ui-weight-button);
+    line-height: var(--ui-leading-action);
+    letter-spacing: var(--ui-tracking-action);
+    cursor: pointer;
+    transition: opacity 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.ui-message-action:is(:active, .is-pressed):not(:disabled) {
+    background-color: var(--ui-icon-hover-bg);
+}
+
+.ui-message-action:focus-visible:not(:disabled) {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .ui-message-action:hover:not(:disabled) {
+        background-color: var(--ui-icon-hover-bg);
+    }
+}
+
+.ui-message-action[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- 描边按钮：.ui-nav-button 为 42px 图标按钮，.ui-outlined-button 只共用交互状态 ---------- */
+.ui-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--ui-outlined-control-height);
+    width: var(--ui-outlined-control-height);
+    height: var(--ui-outlined-control-height);
+    padding: 0;
+    border: 1px solid var(--ui-outlined-border);
+    border-radius: var(--ui-nav-button-radius);
+    background: var(--ui-surface);
+    color: var(--ui-outlined-icon-color);
+    box-shadow: none;
+    cursor: pointer;
+    transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ui-nav-button .ui-back-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    stroke: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :root:not(#ui-core) :is(.ui-nav-button, .ui-outlined-button):hover:not(:disabled) {
+        background-color: var(--ui-surface);
+        border-color: var(--ui-outlined-hover-border);
+        box-shadow: var(--ui-shadow-outlined-hover);
+        color: var(--ui-outlined-hover-color);
+    }
+
+    :root:not(#ui-core) .ui-outlined-button:hover:not(:disabled) svg {
+        color: inherit;
+    }
+}
+
+:root:not(#ui-core) :is(.ui-nav-button, .ui-outlined-button):is(:active, .is-pressed):not(:disabled) {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-outlined-hover-border);
+    box-shadow: var(--ui-shadow-pressed-control);
+    color: var(--ui-outlined-hover-color);
+}
+
+:root:not(#ui-core) .ui-outlined-button:is(:active, .is-pressed):not(:disabled) svg {
+    color: inherit;
+}
+
+/* ---------- 关闭按钮：无描边圆形热区 ---------- */
+.modal-header .close-btn,
+.ui-close-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: var(--ui-close-button-size);
+    height: var(--ui-close-button-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-muted);
+    font-size: var(--ui-font-icon);
+    line-height: var(--ui-leading-icon);
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .modal-header .close-btn:hover,
+    .ui-close-button:hover {
+        background-color: var(--ui-icon-hover-bg);
+        color: var(--ui-text);
+    }
+}
+
+.modal-header .close-btn:is(:active, .is-pressed),
+.ui-close-button:is(:active, .is-pressed) {
+    background-color: var(--ui-icon-hover-bg);
+}
+
+.sheet-close-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-nav-button,
+    button.ui-outlined-button,
+    button.ui-outlined-button svg,
+    .modal-header .close-btn,
+    .ui-close-button {
+        transition: none;
+    }
+}

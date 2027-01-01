@@ -1,0 +1,106 @@
+/* Adapt the main app's panel layout to the public settings navigation. */
+#settings-modal {
+    --panel-card-border: var(--ui-border);
+    --panel-preview-bg: #f8f9fb;
+    --ui-leading-body: var(--ui-leading-ui);
+    background: var(--ui-surface);
+    color: var(--ui-text-body);
+}
+
+html[data-theme='dark'] #settings-modal {
+    --panel-preview-bg: rgb(255 255 255 / 6%);
+}
+
+#settings-modal .settings-modal-body,
+#settings-modal .settings-content {
+    min-height: 0;
+    min-width: 0;
+}
+
+#settings-modal .settings-content:has(:is(#theme-settings-page, #language-settings-page).active) {
+    overflow-y: auto;
+}
+
+#settings-modal .settings-nav {
+    background: var(--ui-sidebar);
+}
+
+#settings-modal .panel-nav-item {
+    min-height: var(--ui-button-height);
+    padding: 8px 14px;
+    border-radius: var(--ui-radius-control);
+    color: var(--ui-label);
+    font-weight: var(--ui-weight-regular);
+    transition: var(--ui-list-color-transition);
+}
+
+#settings-modal .panel-nav-item svg {
+    flex: 0 0 20px;
+    margin-right: 12px;
+}
+
+#settings-modal .panel-nav-item span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--ui-font-nav);
+}
+
+#settings-modal .panel-nav-item:hover {
+    background: var(--ui-list-hover-bg);
+}
+
+#settings-modal .panel-nav-item.active {
+    background: var(--ui-accent-soft);
+    color: var(--accent-color);
+}
+
+@media (min-width: 641px) {
+    #settings-modal {
+        width: 780px;
+        max-width: calc(100vw - 32px);
+        height: 620px;
+        max-height: calc(100dvh - 32px);
+        border-radius: var(--ui-radius-dialog);
+    }
+
+    #settings-modal .modal-header {
+        min-height: var(--ui-panel-header-height);
+        padding: 11px 24px;
+    }
+
+    #settings-modal .settings-nav {
+        width: 240px;
+    }
+}
+
+@media (min-width: 641px) and (max-width: 800px) {
+    #settings-modal .settings-nav {
+        width: 200px;
+    }
+}
+
+#settings-modal .modal-header h2 {
+    font-size: var(--ui-font-panel-title);
+    font-weight: var(--ui-weight-panel-title);
+    line-height: var(--ui-leading-panel-title);
+    letter-spacing: var(--ui-tracking-panel-title);
+    color: var(--ui-text-heading);
+}
+
+#settings-modal .panel-description h3 {
+    margin: 0 0 4px;
+    font-size: var(--ui-font-section-title);
+    font-weight: var(--ui-weight-section-title);
+    line-height: var(--ui-leading-section-title);
+    letter-spacing: var(--ui-tracking-section-title);
+    color: var(--ui-text-heading);
+}
+
+#settings-modal .panel-description p {
+    margin: 0;
+    font-size: var(--ui-font-page-description);
+    font-weight: var(--ui-weight-description);
+    line-height: var(--ui-leading-description);
+    letter-spacing: var(--ui-tracking-description);
+    color: var(--ui-text-description);
+}

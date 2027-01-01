@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Appearance settings and welcome page
+
+- The existing appearance and language pages now use the main app’s theme picker, font samples and language cards. The welcome page measures translated suggestions when the font, language or window size changes.
+- Restore the theme and font before first paint. Follow system tracks device appearance without overwriting the saved preset. Guest choices stay on this device. Account sync uses the existing profile service.
+- The four interface styles use device fonts. Older `monospace` selections map to `mono`. Unsupported values, including `cursive_kai`, fall back to the system font. Code uses bundled JetBrains Mono under the [SIL Open Font License](public/libs/fonts/code/OFL.txt).
+
 ## Unreleased — Split view for message attachments
 
 - Synced the main app’s resizable preview panel with the public Canvas layout. Open attachments from sent messages while keeping the chat usable. At 720 px and below the preview fills the screen.

@@ -1,0 +1,104 @@
+:root {
+    --ui-text-heading: #111827;
+    --ui-text-body: #374151;
+    --ui-text-label: #4b5563;
+    --ui-text-description: #6b7280;
+    --ui-text-meta: #9ca3af;
+    --ui-text-button: #1f2937;
+    --ui-text-inverse: #fff;
+
+    --ui-text-title: var(--ui-text-heading);
+    --ui-text-emphasis: var(--ui-text-heading);
+    --ui-text: var(--ui-text-body);
+    --ui-label: var(--ui-text-label);
+    --ui-muted: var(--ui-text-description);
+    --text-color: var(--ui-text);
+    --primary-text-color: var(--ui-text);
+    --secondary-text-color: var(--ui-muted);
+}
+
+html[data-theme='dark'] {
+    --ui-text-heading: #f2f2f3;
+    --ui-text-body: #d5d5d8;
+    --ui-text-label: #bdbdc2;
+    --ui-text-description: #a1a1a6;
+    --ui-text-meta: #8f9096;
+    --ui-text-button: #e6e6e8;
+}
+
+:root {
+    --font-system-latin-variable: "Segoe UI Variable Text", "Segoe UI Variable", "Inter Variable", "Roboto Flex";
+    --font-system: system-ui, -apple-system, BlinkMacSystemFont,
+        var(--font-system-variable, var(--font-system-latin-variable)),
+        "Segoe UI", "Helvetica Neue", Roboto, "Noto Sans", var(--font-sans-local);
+
+    --font-sans-latin: "Helvetica Neue", "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Corbel,
+        Roboto, "Ubuntu Sans", Ubuntu, Cantarell, "Noto Sans", "Liberation Sans", Arial, "DejaVu Sans";
+    --font-serif-latin: Georgia, ui-serif, Constantia, Cambria, "Iowan Old Style", "Noto Serif", "Source Serif 4",
+        "Liberation Serif", "Times New Roman", "DejaVu Serif";
+    --font-mono-latin: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Cascadia Mono", "Cascadia Code",
+        "Roboto Mono", "Ubuntu Sans Mono", "Ubuntu Mono", "Noto Sans Mono", "Liberation Mono",
+        "DejaVu Sans Mono", "JetBrains Mono", "Courier New";
+
+    --app-font-family: var(--font-system);
+}
+
+:root, [lang] {
+    --font-sans-local: sans-serif;
+    --font-serif-local: serif;
+    --font-mono-local: monospace;
+    --font-sans: var(--font-sans-latin), var(--font-sans-local);
+    --font-serif: var(--font-serif-latin), var(--font-serif-local);
+    --font-mono: var(--font-mono-latin), var(--font-mono-local);
+}
+
+[lang]:lang(zh-CN), [lang]:lang(zh-Hans) {
+    --font-system-variable: var(--font-system-latin-variable), "Source Han Sans SC VF";
+    --font-sans-local: "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", DengXian,
+        "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+    --font-serif-local: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC",
+        SimSun, "STSong", "AR PL UMing CN", serif;
+    --font-mono-local: "Noto Sans Mono CJK SC", "Source Han Mono SC", "Sarasa Mono SC",
+        NSimSun, "WenQuanYi Micro Hei Mono", monospace;
+}
+
+[lang]:lang(zh-TW), [lang]:lang(zh-Hant) {
+    --font-system-variable: var(--font-system-latin-variable), "Source Han Sans TC VF";
+    --font-sans-local: "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Hiragino Sans CNS",
+        "Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", sans-serif;
+    --font-serif-local: "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC",
+        PMingLiU, MingLiU, "AR PL UMing TW", serif;
+    --font-mono-local: "Noto Sans Mono CJK TC", "Source Han Mono TC", "Sarasa Mono TC", MingLiU, monospace;
+}
+
+[lang]:lang(ja) {
+    --font-system-variable: var(--font-system-latin-variable), "Source Han Sans VF";
+    --font-sans-local: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+        "Noto Sans JP", "Noto Sans CJK JP", "Source Han Sans JP", "Source Han Sans", Meiryo, IPAexGothic, sans-serif;
+    --font-serif-local: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP",
+        "Source Han Serif JP", "Source Han Serif", "MS PMincho", "MS Mincho", IPAexMincho, IPAMincho, serif;
+    --font-mono-local: "Noto Sans Mono CJK JP", "Source Han Mono", "Sarasa Mono J",
+        "Osaka-Mono", "MS Gothic", IPAGothic, monospace;
+}
+
+[lang]:lang(ko) {
+    --font-system-variable: var(--font-system-latin-variable), "Source Han Sans K VF";
+    --font-sans-local: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR",
+        "Source Han Sans KR", "Source Han Sans K", "Nanum Gothic", NanumGothic, UnDotum, Dotum, sans-serif;
+    --font-serif-local: AppleMyungjo, Batang, "Noto Serif KR", "Noto Serif CJK KR",
+        "Source Han Serif KR", "Source Han Serif K", "Nanum Myeongjo", NanumMyeongjo, UnBatang, serif;
+    --font-mono-local: "Noto Sans Mono CJK KR", "Source Han Mono K", "Sarasa Mono K", D2Coding,
+        "Nanum Gothic Coding", NanumGothicCoding, DotumChe, GulimChe, BatangChe, monospace;
+}
+
+html[data-app-font="sans"] { --app-font-family: var(--font-sans); }
+html[data-app-font="serif"] { --app-font-family: var(--font-serif); }
+html[data-app-font="mono"] { --app-font-family: var(--font-mono); }
+
+.katex :where(.text, .cjk_fallback, .hangul_fallback) {
+    font-family: var(--app-font-family);
+}
+
+html[data-app-font="sans"] .language-name[lang] { font-family: var(--font-sans); }
+html[data-app-font="serif"] .language-name[lang] { font-family: var(--font-serif); }
+html[data-app-font="mono"] .language-name[lang] { font-family: var(--font-mono); }

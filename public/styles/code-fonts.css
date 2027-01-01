@@ -1,0 +1,16 @@
+/* 代码区固定使用本地 JetBrains Mono，与应用字体选项独立。 */
+@font-face {
+    font-family: "JetBrains Mono Local";
+    src: url("/libs/fonts/code/JetBrainsMono-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "JetBrains Mono Local";
+    src: url("/libs/fonts/code/JetBrainsMono-Medium.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}

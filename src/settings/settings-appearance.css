@@ -1,0 +1,274 @@
+/* 主题/字体与语言页共用配色；主题下拉菜单在桌面与手机复用同一份控件。 */
+#settings-modal {
+    --appearance-surface: var(--ui-surface);
+    --appearance-border: var(--panel-card-border);
+    --appearance-hover-border: #cbd5e1;
+    --appearance-text: var(--ui-text-body);
+    --appearance-title: var(--ui-text-heading);
+    --appearance-description: var(--ui-text-description);
+    --appearance-meta: var(--ui-text-meta);
+    --appearance-preview: var(--panel-preview-bg);
+    --appearance-accent: #2563eb;
+    --appearance-selected-border: #2563eb;
+    --appearance-theme-hover: rgb(15 23 42 / 3.5%);
+    --appearance-theme-selected: rgb(59 130 246 / 7.5%);
+    --appearance-font-selected: rgb(239 246 255 / 35%);
+}
+
+html[data-theme='dark'] #settings-modal {
+    --appearance-hover-border: var(--ui-control-border);
+    --appearance-accent: #60a5fa;
+    --appearance-selected-border: #3b82f6;
+    --appearance-theme-hover: rgb(255 255 255 / 5.5%);
+    --appearance-theme-selected: rgb(59 130 246 / 17%);
+    --appearance-font-selected: rgb(59 130 246 / 10%);
+}
+
+#settings-modal :is(#theme-settings-page, #language-settings-page) {
+    max-width: 540px;
+    margin-inline: 0;
+}
+
+#settings-modal #theme-settings-page .panel-description h3 {
+    color: var(--appearance-title);
+    letter-spacing: normal;
+}
+
+#settings-modal #theme-settings-page .panel-description p {
+    color: var(--appearance-description);
+    line-height: 1.5;
+}
+
+#settings-modal .appearance-section+.appearance-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--appearance-border);
+}
+
+#settings-modal .appearance-theme-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#settings-modal .appearance-theme-section>.panel-description {
+    flex: 1;
+    min-width: 0;
+}
+
+#settings-modal .appearance-theme-control {
+    flex: 0 0 auto;
+    min-width: 176px;
+    width: max-content;
+    max-width: 220px;
+}
+
+#settings-modal .theme-preset-selector {
+    position: relative;
+    max-width: 100%;
+}
+
+#settings-modal .theme-preset-trigger,
+#settings-modal .theme-preset-btn {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-control);
+    font-family: inherit;
+    font-size: var(--ui-font-body);
+    font-weight: var(--ui-weight-regular);
+    line-height: 1.5;
+    text-align: start;
+    cursor: pointer;
+    transition: none;
+}
+
+/* 15px 文字行高会撑出 40.5px，触发按钮固定为 40px 紧凑尺寸。 */
+#settings-modal .theme-preset-trigger {
+    height: var(--ui-button-compact-height);
+    width: 100%;
+    border-color: var(--appearance-border);
+    background: var(--appearance-preview);
+    color: var(--appearance-title);
+}
+
+#settings-modal .theme-preset-trigger[aria-expanded='true'],
+#settings-modal .theme-preset-trigger:focus-visible {
+    border-color: var(--appearance-selected-border);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--appearance-selected-border) 12%, transparent);
+    outline: none;
+}
+
+#settings-modal .theme-option-label {
+    min-width: 0;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+
+#settings-modal .theme-preset-trigger .theme-option-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#settings-modal .theme-preset-chevron {
+    width: 18px;
+    height: 18px;
+    color: var(--appearance-meta);
+    transition: transform .2s ease;
+}
+
+#settings-modal .theme-preset-trigger[aria-expanded='true'] .theme-preset-chevron {
+    transform: rotate(180deg);
+}
+
+#settings-modal .theme-preset-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    right: 0;
+    display: grid;
+    gap: 4px;
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100vw - 32px);
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid var(--ui-border);
+    border-radius: 18px;
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-dialog);
+    opacity: 0;
+    transform: translateY(-8px) scale(.98);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease;
+}
+
+#settings-modal .theme-preset-menu[hidden] {
+    display: none;
+}
+
+#settings-modal .theme-preset-menu.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition-duration: .24s;
+    transition-timing-function: cubic-bezier(.22, .7, .28, 1);
+}
+
+#settings-modal .theme-preset-btn {
+    width: 100%;
+    white-space: nowrap;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-text-button);
+    font-weight: var(--ui-weight-button);
+}
+
+#settings-modal .theme-preset-btn.active,
+#settings-modal .theme-preset-btn:active:not(:disabled) {
+    background: var(--composer-menu-selected, var(--appearance-theme-selected));
+}
+
+#settings-modal .theme-option-check {
+    width: 18px;
+    height: 18px;
+    visibility: hidden;
+    color: var(--accent-color, var(--appearance-accent));
+}
+
+#settings-modal .theme-preset-btn.active .theme-option-check {
+    visibility: visible;
+}
+
+#settings-modal .theme-preset-btn:focus-visible {
+    outline: 2px solid var(--appearance-selected-border);
+    outline-offset: -2px;
+}
+
+#settings-modal .theme-preview {
+    position: relative;
+    width: 22px;
+    height: 15px;
+    flex-shrink: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #f3f4f6;
+}
+
+#settings-modal .theme-preview::before,
+#settings-modal .theme-preview::after {
+    content: '';
+    position: absolute;
+    height: 2px;
+    border-radius: 999px;
+}
+
+#settings-modal .theme-preview::before {
+    top: 3px;
+    left: 3px;
+    width: 6px;
+    background: #cbd5e1;
+}
+
+#settings-modal .theme-preview::after {
+    right: 3px;
+    bottom: 3px;
+    width: 7px;
+    background: #2563eb;
+}
+
+#settings-modal .theme-preview.dark {
+    background: #1c1d21;
+    border-color: #52525b;
+}
+
+#settings-modal .theme-preview.dark::before {
+    background: #52525b;
+}
+
+#settings-modal .theme-preview:is(.dark, .system)::after {
+    background: #3b82f6;
+}
+
+#settings-modal .theme-preview.system {
+    background: linear-gradient(115deg, #f3f4f6 49.5%, #1c1d21 50.5%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #settings-modal .theme-preset-trigger:hover:not(:disabled) {
+        border-color: var(--appearance-hover-border);
+    }
+
+    #settings-modal .theme-preset-btn:hover:not(:disabled):not(.active) {
+        background: var(--composer-menu-hover, var(--appearance-theme-hover));
+    }
+}
+
+@media (max-width: 640px) {
+    #settings-modal .appearance-section+.appearance-section {
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+
+    /* 与桌面同样左侧标题加说明、右侧选择器居中，避免标题行被 40px 选择器撑高。 */
+    #settings-modal .appearance-theme-control {
+        min-width: 0;
+        max-width: min(208px, 55%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #settings-modal .theme-preset-menu,
+    #settings-modal .theme-preset-chevron {
+        transition: none;
+    }
+}

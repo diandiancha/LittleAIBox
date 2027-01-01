@@ -175,8 +175,8 @@ These screenshots illustrate earlier interface versions; individual controls may
 - **Translation Caching**: Reuse loaded locale resources to reduce repeated requests
 
 ### 🎨 **Beautiful UI/UX**
-- **Dark/Light Mode**: Seamless theme switching
-- **Custom Fonts**: Choose from system default, serif, monospace, or elegant cursive fonts
+- **Appearance** — In Settings → Theme & Font, choose light, dark or follow system. Preview and apply system, sans serif, serif or monospace immediately. Interface fonts use local fallbacks for each language, so glyphs vary by device. Code uses the bundled JetBrains Mono.
+- **Welcome page** — The four suggestions use one or two columns according to the available width and the actual size of the translated labels.
 - **Responsive Design**: Perfect on desktop, tablet, and mobile
 - **Native Feel**: Capacitor integration for native mobile experience
 - **Conversation Timeline**: Floating timeline navigation for quick access to assistant messages

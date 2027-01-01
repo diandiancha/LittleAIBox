@@ -1,0 +1,266 @@
+@import url("/styles/app-fonts.css");
+@import url("/styles/code-fonts.css");
+@import url("/styles/ui-buttons.css");
+
+:root {
+    -webkit-font-smoothing: antialiased;
+    --accent-color: #1a73e8;
+    --selection-bg: rgba(26, 115, 232, 0.24);
+    --icon-color: #5f6368;
+    --code-bg: #f5f5f5;
+    /* 层级：sidebar < canvas < surface */
+    --ui-canvas: #fafafa;
+    --ui-surface: #fff;
+    --ui-sidebar: #f6f7f8;
+    --ui-subtle: #f4f4f5;
+    --ui-avatar-placeholder: #ececef;
+    --ui-icon-hover-bg: var(--ui-subtle);
+    --ui-menu-hover-bg: rgb(15 23 42 / 4.5%);
+    --ui-menu-press-bg: rgb(15 23 42 / 8%);
+    --ui-list-hover-bg: rgb(15 23 42 / 3.5%);
+    --ui-list-color-easing: cubic-bezier(0.4, 0, 0.2, 1);
+    --ui-list-color-duration: 200ms;
+    --ui-list-subitem-color-duration: 150ms;
+    --ui-list-color-transition: background-color var(--ui-list-color-duration) var(--ui-list-color-easing), color var(--ui-list-color-duration) var(--ui-list-color-easing);
+    --ui-dialog-cancel-bg: #f0f0f0;
+    --ui-dialog-cancel-hover-bg: #e0e0e0;
+    --ui-outlined-border: rgb(226 232 240 / 90%);
+    --ui-outlined-hover-border: #cbd5e1;
+    --ui-outlined-icon-color: #64748b;
+    --ui-outlined-hover-color: #0f172a;
+    /* 悬停不加深阴影 */
+    --ui-shadow-outlined-hover: var(--ui-shadow-raised);
+    --ui-border: #e5e7eb;
+    --ui-control-border: #d1d5db;
+    --ui-accent-soft: #ebf3fe;
+    --ui-early-bird-ring: conic-gradient(from -45deg, #4285f4, #a78bfa 34%, #c4df9b 66%, #4285f4);
+    --sidebar-bg: var(--ui-surface);
+    --main-bg: var(--ui-canvas);
+    --chat-bg: var(--ui-subtle);
+    --hover-bg: var(--ui-accent-soft);
+    --border-color: var(--ui-border);
+    --input-bg: var(--ui-subtle);
+    --gpt-input-bg: var(--ui-surface);
+    --gpt-input-border: var(--ui-border);
+    --ui-suggestion-creativity: #8b5cf6;
+    --ui-suggestion-life: #159b88;
+    --ui-suggestion-code: var(--accent-color);
+    --ui-suggestion-learning: #c58a16;
+    --ui-focus-ring: color-mix(in srgb, var(--accent-color) 14%, transparent);
+    --ui-focus-shadow: 0 0 0 3.5px var(--ui-focus-ring);
+    /* 按钮与开关键盘焦点外圈的间距；列表行使用内嵌外圈，不引用此变量。 */
+    --ui-focus-offset: 3px;
+    --ui-radius-small: 8px;
+    --ui-radius-control: 12px;
+    --ui-radius-card: 16px;
+    --ui-radius-dialog: 20px;
+    /* 按钮高度按场景选择：36 订阅紧凑页 / 40 桌面弹窗与设置详情 / 42 侧栏与描边控件 / 44 认证表单与触屏弹窗 / 48 独立页主 CTA。 */
+    --ui-input-height: 46px;
+    --ui-button-dense-height: 36px;
+    --ui-button-compact-height: 40px;
+    --ui-button-height: 42px;
+    --ui-primary-button-height: 44px;
+    --ui-button-hero-height: 48px;
+    --ui-dialog-button-height: var(--ui-button-compact-height);
+
+    --ui-list-gap: 4px;
+    --ui-dialog-button-min-width: 88px;
+    --ui-welcome-control-height: 40px;
+    --ui-outlined-control-height: 42px;
+    --ui-viewer-control-size: 44px;
+    --ui-sidebar-row-height: var(--ui-button-height);
+    --ui-panel-header-height: 58px;
+    --ui-panel-nav-row-height: 46px;
+    --ui-message-action-height: 28px;
+    --ui-button-padding-y: 7px;
+    --ui-button-padding-x: 14px;
+
+    --ui-button-pressed-transform: scale(0.97);
+    --ui-button-feedback-transition: background-color 180ms ease, transform 100ms ease;
+    --ui-field-transition: border-color 200ms ease, box-shadow 200ms ease;
+    --code-font-family: "JetBrains Mono Local";
+    --ui-weight-regular: 400;
+    --ui-weight-medium: 500;
+    --ui-tracking-normal: 0;
+
+    --ui-font-loading-brand: 28px;
+    --ui-font-loading-description: 16px;
+    --ui-font-loading-status: var(--ui-font-secondary);
+    --ui-font-brand: 24px;
+    --ui-font-welcome-title: 24px;
+    --ui-font-auth-title: 22px;
+    --ui-font-h1: 22px;
+
+    --ui-weight-h1: var(--ui-weight-medium);
+    --ui-leading-h1: 1.25;
+    --ui-tracking-h1: -0.02em;
+    --ui-weight-h2: var(--ui-weight-medium);
+    --ui-leading-h2: 1.3;
+    --ui-tracking-h2: -0.015em;
+
+    --ui-font-h3: 20px;
+    --ui-weight-h3: var(--ui-weight-medium);
+    --ui-leading-h3: 1.35;
+    --ui-tracking-h3: -0.01em;
+    --ui-font-h4: 18px;
+    --ui-weight-h4: var(--ui-weight-medium);
+    --ui-leading-h4: 1.4;
+    --ui-tracking-h4: var(--ui-tracking-normal);
+
+    --ui-font-ui: 15px;
+    --ui-font-body: var(--ui-font-ui);
+    --ui-font-reading: 16px;
+    --ui-font-secondary: 14px;
+    --ui-font-quote: var(--ui-font-secondary);
+    --ui-font-composer: var(--ui-font-reading);
+    --ui-font-table: var(--ui-font-reading);
+    --ui-leading-ui: 1.5;
+    --ui-weight-body: var(--ui-weight-regular);
+    --ui-leading-body: 1.65;
+    --ui-tracking-body: var(--ui-tracking-normal);
+    --ui-font-button: var(--ui-font-ui);
+    --ui-font-suggestion: var(--ui-font-ui);
+    --ui-weight-button: var(--ui-weight-medium);
+    --ui-weight-suggestion: var(--ui-weight-regular);
+    --ui-font-dialog-title: 18px;
+    --ui-weight-dialog-title: var(--ui-weight-medium);
+    --ui-leading-dialog-title: 1.3;
+    --ui-tracking-dialog-title: -0.01em;
+    --ui-leading-button: 1.25;
+    --ui-tracking-button: var(--ui-tracking-normal);
+
+    --ui-font-page-description: var(--ui-font-ui);
+    --ui-font-description: 13px;
+    --ui-weight-description: var(--ui-weight-regular);
+    --ui-leading-description: 1.5;
+    --ui-tracking-description: var(--ui-tracking-normal);
+    --ui-font-label: 13px;
+    --ui-weight-label: var(--ui-weight-medium);
+    --ui-leading-label: 1.4;
+    --ui-tracking-label: var(--ui-tracking-normal);
+    --ui-font-meta: 12px;
+    --ui-weight-meta: var(--ui-weight-regular);
+    --ui-leading-meta: 1.4;
+    --ui-tracking-meta: var(--ui-tracking-normal);
+    --ui-font-code: var(--ui-font-reading);
+    --ui-weight-code: var(--ui-weight-body);
+    --ui-leading-code: 1.72;
+    --ui-leading-icon: 1;
+    --ui-tracking-code: 0.06em;
+
+    --ui-font-nav: var(--ui-font-ui);
+    --ui-weight-nav: var(--ui-weight-medium);
+    --ui-leading-nav: 1.3;
+    --ui-tracking-nav: var(--ui-tracking-normal);
+    --ui-weight-list: var(--ui-weight-regular);
+    --ui-leading-list: 1.4;
+    --ui-tracking-list: var(--ui-tracking-normal);
+    --ui-font-group: 12px;
+    --ui-weight-group: var(--ui-weight-medium);
+    --ui-leading-group: 1.3;
+    --ui-tracking-group: var(--ui-tracking-normal);
+    --ui-font-action: 13px;
+    --ui-weight-action: var(--ui-weight-regular);
+    --ui-leading-action: 1.2;
+    --ui-tracking-action: var(--ui-tracking-normal);
+    --ui-font-panel-title: 20px;
+    --ui-weight-panel-title: var(--ui-weight-medium);
+    --ui-leading-panel-title: 1.3;
+    --ui-tracking-panel-title: -0.01em;
+    --ui-font-section-title: 18px;
+    --ui-weight-section-title: var(--ui-weight-medium);
+    --ui-leading-section-title: 1.35;
+    --ui-tracking-section-title: var(--ui-tracking-normal);
+    --ui-font-card-title: var(--ui-font-ui);
+    --ui-weight-card-title: var(--ui-weight-medium);
+    --ui-leading-card-title: 1.4;
+    --ui-tracking-card-title: var(--ui-tracking-normal);
+    --ui-font-field-label: 13px;
+    --ui-weight-field-label: var(--ui-weight-regular);
+    --ui-leading-field-label: 1.4;
+    --ui-tracking-field-label: var(--ui-tracking-normal);
+
+    --ui-font-floating-placeholder: var(--ui-font-ui);
+    --ui-font-floating-label: var(--ui-font-field-label);
+    --ui-leading-value: 1.4;
+    --ui-font-badge: 12px;
+    --ui-weight-badge: var(--ui-weight-medium);
+    --ui-leading-badge: 1.2;
+    --ui-tracking-badge: var(--ui-tracking-normal);
+    --ui-leading-input: 1.4;
+
+    /* 数据展示：统计大数与紧凑卡片说明，供各面板共用。 */
+    --ui-font-display-number: 24px;
+    --ui-leading-display-number: 1;
+    --ui-leading-card-description: 1.4;
+    --ui-font-otp: 20px;
+    --ui-font-icon: 24px;
+    --ui-shadow-control: 0 1px 2px rgb(15 23 42 / 4%);
+    --ui-shadow-raised-control: inset 0 1px 0 rgb(255 255 255 / 85%), 0 1px 2px rgb(15 23 42 / 4%);
+    --ui-shadow-pressed-control: inset 0 1px 2px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
+    /* 阴影半径短，留白处不形成光晕 */
+    --ui-shadow-raised: 0 1px 2px rgb(15 23 42 / 4%), 0 2px 6px -3px rgb(15 23 42 / 5%);
+    --ui-shadow-floating: 0 1px 2px rgb(15 23 42 / 4%), 0 6px 18px -8px rgb(15 23 42 / 9%);
+    --ui-shadow-drawer: 10px 0 28px -12px rgb(15 23 42 / 18%);
+    --ui-scrim: rgb(15 23 42 / 32%);
+    --ui-shadow-dialog: 0 12px 40px rgb(15 23 42 / 14%);
+}
+
+:where(h1, h2, h3, h4, h5, h6, th, strong, b) {
+    font-weight: var(--ui-weight-medium);
+}
+
+html[data-theme='dark'] {
+    --accent-color: #3b82f6;
+    --selection-bg: rgba(59, 130, 246, 0.40);
+    --icon-color: #b0b0b0;
+    --code-bg: #2d3748;
+    --ui-canvas: #191a1c;
+    --ui-surface: #242528;
+    --ui-sidebar: #202124;
+    --ui-subtle: #26272b;
+    --ui-avatar-placeholder: #323338;
+    --ui-icon-hover-bg: rgb(255 255 255 / 8%);
+    --ui-menu-hover-bg: rgba(255, 255, 255, 0.07);
+    --ui-list-hover-bg: rgb(255 255 255 / 5.5%);
+    --ui-menu-press-bg: rgba(255, 255, 255, 0.11);
+    --ui-dialog-cancel-bg: #37383d;
+    --ui-dialog-cancel-hover-bg: #424449;
+    --ui-outlined-border: #3d3e43;
+    --ui-outlined-hover-border: #6b6c72;
+    --ui-outlined-icon-color: #a1a1a6;
+    --ui-outlined-hover-color: #f2f2f3;
+    --ui-shadow-outlined-hover: var(--ui-shadow-raised);
+    --ui-border: #3d3e43;
+    --ui-control-border: #535459;
+    --ui-accent-soft: #23364f;
+    --ui-suggestion-creativity: #a78bfa;
+    --ui-suggestion-life: #4ac7b1;
+    --ui-suggestion-code: #60a5fa;
+    --ui-suggestion-learning: #f5bf4f;
+    --ui-shadow-control: 0 1px 2px rgb(0 0 0 / 12%);
+    --ui-shadow-raised-control: inset 0 1px 0 rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 12%);
+    --ui-shadow-pressed-control: inset 0 1px 2px rgb(0 0 0 / 22%), 0 1px 2px rgb(0 0 0 / 10%);
+    /* 暗色靠顶部亮边表现抬起 */
+    --ui-shadow-raised: inset 0 1px 0 rgb(255 255 255 / 4%), 0 1px 2px rgb(0 0 0 / 24%);
+    --ui-shadow-floating: inset 0 1px 0 rgb(255 255 255 / 5%), 0 10px 28px -10px rgb(0 0 0 / 55%);
+    --ui-shadow-drawer: 12px 0 32px -12px rgb(0 0 0 / 55%);
+    --ui-scrim: rgb(0 0 0 / 48%);
+    --ui-shadow-dialog: 0 12px 40px rgb(0 0 0 / 30%);
+}
+
+@media (pointer: coarse) {
+    :root {
+        --ui-dialog-button-height: var(--ui-primary-button-height);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ui-button-pressed-transform: none;
+        --ui-button-feedback-transition: none;
+        --ui-field-transition: none;
+        --ui-list-color-duration: 0ms;
+        --ui-list-subitem-color-duration: 0ms;
+    }
+}

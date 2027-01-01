@@ -169,8 +169,8 @@ LittleAIBox est parfait pour :
 - **Chargement Optimisé** : Mise en cache intelligente des traductions pour un changement de langue instantané
 
 ### 🎨 **Belle Interface UI/UX**
-- **Mode Sombre/Clair** : Changement de thème fluide
-- **Polices Personnalisées** : Choisissez entre la police système par défaut, serif, monospace ou cursive élégante
+- **Apparence** — Dans les paramètres, choisissez le thème clair, sombre ou celui du système. Prévisualisez les quatre styles de police (système, sans empattement, avec empattement et à chasse fixe). Les polices locales dépendent de la langue et de l’appareil. Le code utilise la police JetBrains Mono fournie.
+- **Page d’accueil** — Les quatre suggestions s’affichent sur une ou deux colonnes selon l’espace disponible et la largeur du texte traduit.
 - **Design Responsive** : Parfait sur bureau, tablette et mobile
 - **Sensation Native** : Intégration Capacitor pour une expérience mobile native
 - **Chronologie de Conversation** : Navigation chronologique flottante pour un accès rapide aux messages de l'assistant
