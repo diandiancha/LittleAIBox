@@ -170,6 +170,7 @@ LittleAIBox es perfecto para:
 
 ### 🎨 **Interfaz Hermosa**
 - **Apariencia** — Elige el tema claro, oscuro o del sistema y prueba cuatro estilos de letra en Ajustes. Las fuentes del sistema, sin remates, con remates y monoespaciadas dependen del idioma y del dispositivo. El código usa JetBrains Mono, incluida en la aplicación.
+- **Edición de textos largos** — Cuando el borrador crece, aparece un botón para ampliar el editor. Puedes editar, copiar o borrar el texto. Pulsa Intro para insertar una línea y Ctrl+Intro o ⌘+Intro para enviar el mensaje con sus archivos adjuntos. Al cerrar el editor, puedes seguir escribiendo en el chat.
 - **Pantalla de bienvenida** — Las cuatro sugerencias se organizan en una o dos columnas según el espacio disponible y el ancho del texto traducido.
 - **Diseño Responsivo**: Perfecto en escritorio, tablet y móvil
 - **Sensación Nativa**: Integración de Capacitor para experiencia móvil nativa

@@ -54,6 +54,9 @@ import './canvas/canvas.css';
 import { planStreamingContentUpdate, commitStreamingContentUpdate } from './stream-text-update.js';
 import { captureDisplayMathState, restoreDisplayMathState } from './mathrender/display-math-state.js';
 import './style.css';
+import './composer/composer.css';
+import { createComposer } from './composer/composer.js';
+import { resizeComposerInput } from './composer/input-layout.js';
 import './keyboard/keyboard.css';
 import { createThemeController } from './theme-controller.js';
 import { DEFAULT_THEME_SETTINGS, normalizeThemePreset, readThemeSettings } from '../shared-runtime/theme-settings.js';
@@ -658,7 +661,7 @@ class NavigationEngine {
 
     setupKeyboardListeners() {
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 this.handleBackAction();
             }
@@ -752,6 +755,8 @@ class NavigationEngine {
                         this.skipNextHistoryBack = false;
                         return;
                     }
+                    // The editor owns this history entry and handles the pop via registerOverlayBackHandler.
+                    if (composerController?.isOpen()) return;
                     this.isHistoryNavigation = true;
                     Promise.resolve(this.handleBackAction()).finally(() => {
                         this.isHistoryNavigation = false;
@@ -930,6 +935,7 @@ class NavigationEngine {
     }
 
     async handleBackAction() {
+        if (composerController?.close({ restoreFocus: false })) return;
         try {
             if (this.closePanelNavIfOpen()) {
                 return;
@@ -4334,6 +4340,7 @@ function composeSystemPromptWithImageHint(userPrompt, hasImageCids) {
 
 // DOM元素引用
 const elements = {};
+let composerController = null;
 
 function populateElements() {
     elements.authOverlay = document.getElementById('auth-overlay');
@@ -5486,7 +5493,7 @@ function showToast(message, type = 'info', error = null, options = {}) {
     }
 
     wrapper.appendChild(toast);
-    document.body.appendChild(wrapper);
+    (document.querySelector('.composer-editor[open]') || document.body).appendChild(wrapper);
 
     let shownResolve;
     const whenShown = new Promise((resolve) => { shownResolve = resolve; });
@@ -11729,12 +11736,7 @@ async function handleLeaveTemporaryChat(skipProcessingCheck = false) {
 }
 
 function resizeMessageInputToContent() {
-    const input = elements.messageInput;
-    if (!input?.clientWidth) return;
-    const previousScroll = input.scrollTop;
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
-    input.scrollTop = previousScroll;
+    resizeComposerInput(elements.messageInput);
 }
 
 function clearInputAndAttachments(clearAttachmentsArray = false) {
@@ -20669,8 +20671,9 @@ function registerOverlayBackHandler(onBack) {
         } catch (_) { }
     };
 
-    const handler = () => {
-        if (closed) return;
+    const handler = (event) => {
+        // Returning from the long-text editor can reveal a still-open document preview.
+        if (closed || event.state?.overlay === token) return;
         closed = true;
         handledByPopstate = true;
         window.removeEventListener('popstate', handler);
@@ -20709,7 +20712,7 @@ function closeImageViewerIfOpen() {
 function setupPreviewerShortcuts() {
     document.addEventListener('lab:canvas-drawer-opened', dismissKeyboardForCanvasDrawerOpen);
     document.addEventListener('keydown', (e) => {
-        if (e.defaultPrevented || e.isComposing) return;
+        if (e.defaultPrevented || e.isComposing || composerController?.isOpen()) return;
         if (!['Escape', 'Esc', 'ArrowLeft', 'Backspace'].includes(e.key)) return;
         if (isCanvasDrawerOpen() && ['Escape', 'Esc'].includes(e.key)) {
             closeCanvasDrawer(true, { routeHandled: true });
@@ -21893,12 +21896,23 @@ function setupEventListeners() {
         }
     });
 
-    elements.sendButton.addEventListener('click', sendMessage);
+    composerController = createComposer({
+        input: elements.messageInput,
+        registerHistory: registerOverlayBackHandler,
+        onCopyError: () => showToast(getToastMessage('toast.copyFailed'), 'error')
+    });
+    addGlobalCleanup(() => composerController?.destroy());
+
+    elements.sendButton.addEventListener('click', () => {
+        if (composerController.close({ restoreFocus: false, onClosed: sendMessage })) return;
+        sendMessage();
+    });
 
     elements.messageInput.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229 || composerController.isOpen()) return;
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            if (!elements.sendButton.disabled) sendMessage();
+            if (!e.repeat && !elements.sendButton.disabled) sendMessage();
         }
     });
     const debouncedInputHandler = debounce(() => {
@@ -21925,19 +21939,7 @@ function setupEventListeners() {
         resetCharCountTimer();
     }, 250);
 
-    // Reflow long placeholders and drafts when the available chat width changes.
-    if (typeof ResizeObserver === 'function') {
-        let previousWidth = 0;
-        const observer = new ResizeObserver(([entry]) => {
-            const width = entry.contentRect.width;
-            if (width === previousWidth) return;
-            previousWidth = width;
-            requestAnimationFrame(resizeMessageInputToContent);
-        });
-        observer.observe(elements.messageInput.parentElement);
-    }
     elements.messageInput.addEventListener('input', () => {
-        resizeMessageInputToContent();
 
         updateSendButton();
         debouncedInputHandler();

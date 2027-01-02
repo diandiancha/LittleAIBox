@@ -16,6 +16,7 @@ const WILL_CHANGE_TARGETS = Object.freeze([
 ]);
 
 const activeLeases = new Map();
+const deferredCallbacks = new Map();
 const managedTargets = new Map();
 const pendingTargetCleanup = new Set();
 let leaseSequence = 0;
@@ -143,6 +144,30 @@ function releaseLease(token) {
     });
 
     scheduleIdleCleanup();
+    if (activeLeases.size === 0) flushDeferredCallbacks();
+}
+
+function flushDeferredCallbacks() {
+    const pending = [...deferredCallbacks];
+    deferredCallbacks.clear();
+    pending.forEach(([callback, args]) => {
+        try {
+            callback(...args);
+        } catch (error) {
+            console.error('Deferred layout callback failed:', error);
+        }
+    });
+}
+
+// 主布局位移期间，宽度观察类回调只保留最后一次，动画结束后执行，避免逐帧强制同步测量。
+export function deferDuringLayoutShift(callback) {
+    return (...args) => {
+        if (activeLeases.size > 0) {
+            deferredCallbacks.set(callback, args);
+            return;
+        }
+        callback(...args);
+    };
 }
 
 export function markMainLayoutShiftAnimating(

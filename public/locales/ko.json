@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "프라이버시 우선 AI 채팅 플랫폼",
+    "composer": {
+        "expand": "편집기 확장",
+        "title": "긴 글 편집",
+        "collapse": "편집기 접기",
+        "copy": "내용 복사",
+        "clear": "내용 지우기",
+        "sendShortcut": "⌘ / Ctrl + Enter로 전송",
+        "placeholder": "긴 글, 코드 또는 구조화된 프롬프트를 작성하거나 붙여넣으세요…",
+        "send": "메시지 보내기"
+    },
     "loading": "핵심 리소스를 로드하는 중...",
     "policyEffectiveDate": "시행일: 2026년 1월 10일",
     "policyNavigation": "정책 내비게이션",

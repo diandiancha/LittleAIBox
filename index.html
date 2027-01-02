@@ -387,7 +387,7 @@
                 </main>
             </div>
             <div class="bottom-panel">
-                <div class="input-outer-wrapper">
+                <div class="input-outer-wrapper chat-composer">
                     <div class="attachments-preview" id="attachments-preview"></div>
                     <div id="quote-preview-container"></div>
 
@@ -418,17 +418,20 @@
 
                         <!-- 主要输入行 -->
                         <div class="input-main-row">
-                            <button id="add-file-btn">
-                                <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-                                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
-                                </svg>
-                            </button>
-
+                            <div class="composer-left-tools">
+                                <button id="add-file-btn">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                                        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                                    </svg>
+                                </button>
+                            </div>
                             <input type="file" id="file-input" style="display: none;" multiple>
-                            <div class="message-input-wrap">
-                                <div id="message-input-highlight" class="message-input-highlight" aria-hidden="true"></div>
-                                <textarea id="message-input" name="message" placeholder="Ask any question"
-                                    data-i18n-placeholder-key="ui.askAnyQuestion" rows="1"></textarea>
+                            <div class="composer-editing-row">
+                                <div class="message-input-wrap">
+                                    <div id="message-input-highlight" class="message-input-highlight" aria-hidden="true"></div>
+                                    <textarea id="message-input" class="composer-input" name="message" placeholder="Ask any question"
+                                        data-i18n-placeholder-key="ui.askAnyQuestion" rows="1"></textarea>
+                                </div>
                             </div>
 
                             <div class="input-right-buttons">

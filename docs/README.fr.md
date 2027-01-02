@@ -170,6 +170,7 @@ LittleAIBox est parfait pour :
 
 ### 🎨 **Belle Interface UI/UX**
 - **Apparence** — Dans les paramètres, choisissez le thème clair, sombre ou celui du système. Prévisualisez les quatre styles de police (système, sans empattement, avec empattement et à chasse fixe). Les polices locales dépendent de la langue et de l’appareil. Le code utilise la police JetBrains Mono fournie.
+- **Édition de textes longs** — Quand le brouillon s’allonge, un bouton permet d’agrandir l’éditeur. Vous pouvez modifier, copier ou effacer le texte. Entrée insère un saut de ligne. Ctrl+Entrée ou ⌘+Entrée envoie le message avec ses pièces jointes. Réduisez l’éditeur pour continuer dans le champ de saisie du chat.
 - **Page d’accueil** — Les quatre suggestions s’affichent sur une ou deux colonnes selon l’espace disponible et la largeur du texte traduit.
 - **Design Responsive** : Parfait sur bureau, tablette et mobile
 - **Sensation Native** : Intégration Capacitor pour une expérience mobile native

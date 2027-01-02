@@ -176,6 +176,7 @@ These screenshots illustrate earlier interface versions; individual controls may
 
 ### 🎨 **Beautiful UI/UX**
 - **Appearance** — In Settings → Theme & Font, choose light, dark or follow system. Preview and apply system, sans serif, serif or monospace immediately. Interface fonts use local fallbacks for each language, so glyphs vary by device. Code uses the bundled JetBrains Mono.
+- **Long-text editor** — As your draft grows, an expand button appears in the message box. Open it to edit, copy or clear text. Enter adds a line. Ctrl+Enter or ⌘+Enter sends the message with its attachments. Collapse the editor to keep working in chat.
 - **Welcome page** — The four suggestions use one or two columns according to the available width and the actual size of the translated labels.
 - **Responsive Design**: Perfect on desktop, tablet, and mobile
 - **Native Feel**: Capacitor integration for native mobile experience

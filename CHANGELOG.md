@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — Long-text editor
+
+- The message box grows with the draft and offers an expand button for long messages. The editor opens over the chat column on desktop and as a bottom sheet on small screens.
+- Edit, copy or clear the text without removing attachments. Collapse the editor to keep the draft. On a phone, drag the top handle down to collapse it.
+- In the expanded editor, Enter inserts a line break. Ctrl+Enter or ⌘+Enter uses the same send action, character limit and attachment checks as the chat input.
+
 ## Unreleased — Appearance settings and welcome page
 
 - The existing appearance and language pages now use the main app’s theme picker, font samples and language cards. The welcome page measures translated suggestions when the font, language or window size changes.

@@ -26,7 +26,7 @@ export function setupMainKeyboard({ root, scrollContainer, scrollManager }) {
     const unregister = registerKeyboardSurface({
         root,
         inputSelector: '#message-input',
-        ignoreSelector: '.input-wrapper, .input-outer-wrapper, #chat-container',
+        ignoreSelector: '.input-wrapper, .input-outer-wrapper, .composer-editor-card, #chat-container',
         touchMoveSelector: '#chat-container, .input-wrapper, .input-outer-wrapper, .canvas-drawer, .canvas-drawer-code, .canvas-code-scroll, .canvas-drawer-preview',
         onWillChange: () => { anchor = capture(); },
         onChanged: () => {

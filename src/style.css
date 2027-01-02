@@ -2545,88 +2545,6 @@ html[data-theme='dark'] .input-drop-overlay {
     background: color-mix(in srgb, var(--accent-color) 14%, transparent);
 }
 
-.input-main-row {
-    background-color: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    width: 100%;
-}
-
-#message-input {
-    flex-grow: 1;
-    min-height: 36px;
-    max-height: 240px;
-    background-color: transparent;
-    color: var(--text-color);
-    border: none;
-    padding: 8px 0;
-    font-size: 16px;
-    resize: none;
-    overflow-y: auto;
-    overflow-x: hidden;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    font-family: inherit;
-    line-height: 1.5;
-}
-
-.message-input-wrap {
-    position: relative;
-    flex-grow: 1;
-    min-height: 36px;
-    width: 100%;
-    min-width: 0;
-}
-
-.message-input-highlight {
-    position: absolute;
-    inset: 0;
-    padding: 8px 0;
-    font-size: 16px;
-    font-family: inherit;
-    line-height: 1.5;
-    color: var(--text-color);
-    white-space: pre-wrap;
-    word-break: break-word;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0;
-}
-
-.message-input-highlight .slash-command-highlight {
-    color: var(--accent-color);
-}
-
-.message-input-highlight .slash-command-rest {
-    color: var(--text-color);
-}
-
-#message-input {
-    position: relative;
-    background: transparent;
-    z-index: 2;
-    width: 100%;
-}
-
-#message-input.slash-highlight-active {
-    color: transparent;
-    caret-color: var(--text-color);
-}
-
-.message-input-wrap .message-input-highlight.active {
-    opacity: 1;
-}
-
-
-#message-input:focus {
-    outline: none;
-}
 
 #message-input.recording::placeholder {
     color: var(--accent-color);
@@ -2679,12 +2597,6 @@ html[data-theme='dark'] .input-drop-overlay {
     fill: #9ca3af;
 }
 
-.input-right-buttons {
-    display: flex;
-    align-items: flex-end;
-    gap: 6px;
-    flex-shrink: 0;
-}
 
 .input-right-buttons .input-action-btn {
     background: none;
@@ -6725,13 +6637,6 @@ body.is-drag-scrolling {
         gap: 6px;
     }
 
-    .input-main-row {
-        gap: 6px;
-    }
-
-    .input-right-buttons {
-        gap: 4px;
-    }
 
     #voice-btn,
     .info-tooltip-container {
