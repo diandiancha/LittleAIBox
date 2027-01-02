@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "プライバシー重視のAIチャットプラットフォーム",
+    "composer": {
+        "expand": "エディターを拡大",
+        "title": "長文編集",
+        "collapse": "エディターを閉じる",
+        "copy": "内容をコピー",
+        "clear": "内容を消去",
+        "sendShortcut": "⌘ / Ctrl + Enter で送信",
+        "placeholder": "長文、コード、構造化されたプロンプトをここに入力または貼り付け…",
+        "send": "メッセージを送信"
+    },
     "loading": "コアリソースを読み込んでいます...",
     "policyEffectiveDate": "発効日：2026年1月15日",
     "policyNavigation": "ポリシーナビゲーション",

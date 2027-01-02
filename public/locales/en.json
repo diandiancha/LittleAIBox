@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "Privacy-First AI Chat Platform",
+    "composer": {
+        "expand": "Expand editor",
+        "title": "Long-text editor",
+        "collapse": "Collapse editor",
+        "copy": "Copy text",
+        "clear": "Clear text",
+        "sendShortcut": "⌘ / Ctrl + Enter to send",
+        "placeholder": "Write or paste long text, code, or structured prompts here…",
+        "send": "Send message"
+    },
     "loading": "Loading core resources...",
     "policyEffectiveDate": "Effective Date: January 15, 2026",
     "policyNavigation": "Policy Navigation",

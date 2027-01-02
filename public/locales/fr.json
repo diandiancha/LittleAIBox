@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "Plateforme de chat IA axée sur la confidentialité",
+    "composer": {
+        "expand": "Agrandir l’éditeur",
+        "title": "Édition de texte long",
+        "collapse": "Réduire l’éditeur",
+        "copy": "Copier le texte",
+        "clear": "Effacer le texte",
+        "sendShortcut": "⌘ / Ctrl + Entrée pour envoyer",
+        "placeholder": "Rédigez ou collez ici de longs textes, du code ou des instructions structurées…",
+        "send": "Envoyer le message"
+    },
     "loading": "Chargement des ressources de base...",
     "policyEffectiveDate": "Date d'entrée en vigueur : 15 janvier 2026",
     "policyNavigation": "Navigation des Politiques",

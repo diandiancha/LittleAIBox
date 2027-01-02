@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "Plataforma de chat IA con privacidad primero",
+    "composer": {
+        "expand": "Ampliar editor",
+        "title": "Edición de texto largo",
+        "collapse": "Contraer editor",
+        "copy": "Copiar texto",
+        "clear": "Borrar texto",
+        "sendShortcut": "⌘ / Ctrl + Enter para enviar",
+        "placeholder": "Escribe o pega textos largos, código o instrucciones estructuradas aquí…",
+        "send": "Enviar mensaje"
+    },
     "loading": "Cargando recursos principales...",
     "policyEffectiveDate": "Fecha de vigencia: 15 de enero de 2026",
     "policyNavigation": "Navegación de Políticas",

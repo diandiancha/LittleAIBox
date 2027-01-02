@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "隱私優先的AI對話平台",
+    "composer": {
+        "expand": "展開編輯長文",
+        "title": "長文字編輯",
+        "collapse": "收起編輯面板",
+        "copy": "複製內容",
+        "clear": "清空內容",
+        "sendShortcut": "⌘ / Ctrl + Enter 傳送",
+        "placeholder": "在此自由撰寫、貼上大段程式碼或結構化提示詞…",
+        "send": "傳送訊息"
+    },
     "loading": "正在載入核心資源...",
     "policyEffectiveDate": "生效日期：2026年1月15日",
     "policyNavigation": "政策導航",

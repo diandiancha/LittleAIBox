@@ -1,5 +1,15 @@
 ﻿{
     "appSubtitle": "隐私优先的AI对话平台",
+    "composer": {
+        "expand": "展开编辑长文",
+        "title": "长文本编辑",
+        "collapse": "收起编辑面板",
+        "copy": "复制内容",
+        "clear": "清空内容",
+        "sendShortcut": "⌘ / Ctrl + Enter 发送",
+        "placeholder": "在此自由撰写、粘贴大段代码或结构化提示词…",
+        "send": "发送消息"
+    },
     "loading": "正在加载核心资源...",
     "policyEffectiveDate": "生效日期：2026年1月15日",
     "policyNavigation": "政策导航",

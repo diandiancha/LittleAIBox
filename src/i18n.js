@@ -322,6 +322,9 @@ async function applyLanguage(lang, { requiredKeys = [], prepareCommit, canApply 
     const revision = ++languageApplyRevision;
     const isCurrent = () => revision === languageApplyRevision && canApply();
     try {
+        if (document.getElementById('message-input')) {
+            requiredKeys = [...new Set([...requiredKeys, 'composer.title', 'composer.expand'])];
+        }
         if (document.getElementById('theme-settings-page')) {
             requiredKeys = [...new Set([...requiredKeys, 'ui.themeAppearanceHint', 'ui.fontResources.styles.system'])];
         }

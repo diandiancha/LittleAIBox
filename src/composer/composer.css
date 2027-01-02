@@ -1,0 +1,704 @@
+/* 单行 / 多行编辑布局及文本高亮层。 */
+.chat-composer .input-main-row {
+    display: flex;
+    position: relative;
+    width: 100%;
+    align-items: center;
+    gap: 4px;
+}
+
+.input-outer-wrapper .input-main-row:not(.is-multiline) {
+    min-height: var(--ui-button-compact-height);
+}
+
+.chat-composer .composer-left-tools {
+    display: flex;
+    align-items: center;
+    position: relative;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.chat-composer .composer-editing-row {
+    display: flex;
+    align-items: flex-start;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.chat-composer .message-input-wrap {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 36px;
+}
+
+.composer-size-probe {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    height: 0;
+    min-height: 0;
+    max-height: none;
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    resize: none;
+}
+
+.chat-composer .composer-input,
+.chat-composer .message-input-highlight {
+    padding: 6px;
+    font-size: var(--ui-font-composer);
+    line-height: 24px;
+    overflow-wrap: anywhere;
+    font-family: inherit;
+    font-weight: var(--ui-weight-body);
+    letter-spacing: var(--ui-tracking-body);
+    color: var(--ui-text-body);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.chat-composer .composer-input {
+    --textarea-max-height: 210px;
+    height: 36px;
+    min-height: 36px;
+    max-height: var(--textarea-max-height);
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: height .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* 滚动条外观继承 styles/scrollbars.css，组件只控制移动端可见性。 */
+.chat-composer .composer-input:placeholder-shown,
+.chat-composer .composer-input::placeholder {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.chat-composer .composer-input::placeholder {
+    color: var(--secondary-text-color);
+}
+
+.chat-composer .message-input-highlight {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--composer-text-width, 100%);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+}
+
+.chat-composer .message-input-highlight.active {
+    opacity: 1;
+}
+
+.chat-composer .slash-command-highlight {
+    color: var(--accent-color);
+}
+
+.chat-composer .slash-command-rest {
+    color: var(--text-color);
+}
+
+.chat-composer .composer-input.slash-highlight-active {
+    color: transparent;
+    caret-color: var(--text-color);
+}
+
+.chat-composer .input-main-row.is-multiline {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.chat-composer .is-multiline .composer-editing-row {
+    order: 1;
+    flex: 0 0 100%;
+}
+
+.chat-composer .is-multiline .composer-left-tools {
+    order: 2;
+    margin-right: auto;
+}
+
+.chat-composer .is-multiline .input-right-buttons {
+    order: 3;
+}
+
+.chat-composer .input-right-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.composer-editor-send {
+    --ui-primary-hover-bg: var(--ui-primary-bg);
+    --ui-primary-disabled-bg: #d6d3d1;
+    --ui-primary-disabled-color: #fff;
+    --ui-button-pressed-transform: none;
+}
+
+.composer-send-target {
+    display: inline-flex;
+    flex-shrink: 0;
+    touch-action: manipulation;
+}
+
+.composer-editor-send svg:not(.send-icon) {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.composer-expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin: 2px 0 0 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--secondary-text-color);
+    background: var(--ui-subtle);
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition: transform .15s ease;
+    cursor: pointer;
+}
+
+.composer-expand[hidden] {
+    display: none;
+}
+
+.composer-expand svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    transition: transform .2s ease;
+}
+
+.composer-expand:hover {
+    color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 10%, var(--gpt-input-bg));
+}
+
+.composer-expand:active {
+    transform: scale(.95);
+}
+
+.chat-composer button:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+
+.composer-editor-inline:not([open]),
+.composer-editor-inline:not([open]) .composer-editor-card,
+.composer-editor-inline:not([open]) .composer-editor-body,
+.composer-editor-inline:not([open]) .composer-editor-body>div,
+.composer-editor-inline:not([open]) .composer-editor-body>div>div {
+    display: contents;
+}
+
+.composer-editor-inline:not([open]) .composer-editor-card {
+    opacity: 1;
+    transform: none;
+}
+
+.composer-editor-inline:not([open]) .composer-editor-header,
+.composer-editor-inline:not([open]) .composer-editor-drag,
+.composer-editor-inline:not([open]) .composer-editor-footer,
+.composer-editor-inline:not([open]) .composer-editor-body>.input-wrapper::before,
+.composer-editor-preview:has(+ .composer-editor-inline:not([open])) {
+    display: none;
+}
+
+.composer-editor-inline.is-closing .composer-input {
+    transition: none;
+}
+
+.composer-editor.is-closing {
+    pointer-events: none;
+}
+
+/* 长文弹窗：桌面居中浮窗，移动端底部抽屉。 */
+.composer-editor {
+    position: fixed;
+    inset: 0;
+    left: var(--composer-editor-left, 0px);
+    width: var(--composer-editor-width, 100%);
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 32px;
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+    outline: none;
+    overflow: hidden;
+    overflow: clip;
+}
+
+.composer-editor[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.composer-editor::backdrop {
+    background: color-mix(in srgb, var(--main-bg) 68%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.composer-editor.is-open::backdrop {
+    opacity: 1;
+}
+
+.composer-editor-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 800px;
+    height: 78dvh;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--accent-color) 25%, var(--ui-surface));
+    border-radius: 24px;
+    background: var(--ui-surface);
+    box-shadow: 0 20px 50px -12px rgb(15 23 42 / 10%), 0 4px 16px -2px rgb(15 23 42 / 4%);
+    /* 桌面端与图片查看器一致：淡入 + 0.95 缩放。 */
+    opacity: 0;
+    transform: scale(.95);
+    transition: transform .3s ease, opacity .3s ease;
+}
+
+.composer-editor.is-open .composer-editor-card {
+    transform: none;
+    opacity: 1;
+}
+
+.composer-editor-card.is-dragging {
+    transition: none;
+}
+
+/* 初次与重复展开都先提交隐藏帧，避免从上次的行内布局或键盘边界开始过渡。 */
+.composer-editor.is-preparing,
+.composer-editor.is-preparing .composer-editor-card,
+.composer-editor.is-preparing::backdrop {
+    transition: none !important;
+}
+
+.composer-editor-drag {
+    display: none;
+}
+
+.composer-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 20px 28px 8px;
+}
+
+.composer-editor-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    min-width: 0;
+}
+
+.composer-editor-header h2 {
+    margin: 0;
+    font-size: var(--ui-font-dialog-title);
+    font-weight: var(--ui-weight-dialog-title);
+    line-height: var(--ui-leading-dialog-title);
+    letter-spacing: var(--ui-tracking-dialog-title);
+}
+
+.composer-editor .char-counter {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ui-subtle);
+    color: var(--ui-text-meta);
+    font-size: var(--ui-font-meta);
+    font-weight: var(--ui-weight-meta);
+    line-height: var(--ui-leading-meta);
+    letter-spacing: var(--ui-tracking-meta);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.composer-editor .char-counter.over-limit {
+    color: #f44336;
+}
+
+.composer-editor-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-meta);
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+
+.composer-editor-close:hover {
+    background: var(--ui-subtle);
+    color: var(--text-color);
+}
+
+.composer-editor-close svg {
+    width: 16px;
+    height: 16px;
+}
+
+.composer-editor-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: 0 32px;
+    contain: layout paint;
+}
+
+.composer-editor[open] .input-wrapper,
+.composer-editor[open] .input-wrapper:focus-within {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.composer-editor[open] .input-wrapper::before {
+    display: none;
+}
+
+.composer-editor[open] .input-main-row {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+}
+
+.composer-editor[open] .input-main-row .message-input-wrap {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+}
+
+.composer-editor[open] .composer-input,
+.composer-editor[open] .message-input-highlight {
+    padding: 16px 0;
+    font-size: var(--ui-font-composer);
+    line-height: var(--ui-leading-body);
+}
+
+.composer-editor[open] .message-input-wrap::before,
+.composer-editor[open] .message-input-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: var(--composer-text-width, 100%);
+    height: 14px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.composer-editor[open] .message-input-wrap::before {
+    top: 0;
+    background: linear-gradient(to bottom, var(--ui-surface), transparent);
+}
+
+.composer-editor[open] .message-input-wrap::after {
+    bottom: 0;
+    background: linear-gradient(to top, var(--ui-surface), transparent);
+}
+
+.composer-editor[open] .composer-input {
+    height: 100% !important;
+    max-height: none;
+    overflow-y: auto !important;
+    transition: none;
+}
+
+.composer-editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    padding: 8px 28px 20px;
+    background: var(--ui-surface);
+}
+
+.composer-editor-actions {
+    display: flex;
+    gap: 4px;
+    margin-left: -6px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+}
+
+.composer-editor-actions.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.composer-editor-submit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.composer-editor-shortcut {
+    font-size: var(--ui-font-meta);
+    font-weight: var(--ui-weight-meta);
+    line-height: var(--ui-leading-meta);
+    letter-spacing: var(--ui-tracking-meta);
+    color: var(--ui-text-meta);
+    user-select: none;
+}
+
+.composer-editor-copy,
+.composer-editor-clear,
+.composer-editor-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.composer-editor-copy,
+.composer-editor-clear {
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ui-text-meta);
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+
+.composer-editor-copy svg,
+.composer-editor-clear svg {
+    width: 16px;
+    height: 16px;
+}
+
+.composer-editor-copy:hover {
+    background: var(--ui-subtle);
+    color: var(--text-color);
+}
+
+.composer-editor-clear:hover {
+    background: color-mix(in srgb, #e11d48 8%, var(--ui-surface));
+    color: #e11d48;
+}
+
+.composer-editor-copy.is-copied {
+    color: #16a34a;
+}
+
+.composer-editor-footer button:not(.composer-editor-send):active,
+.composer-editor-close:active {
+    transform: scale(.95);
+}
+
+.composer-editor button:not(.composer-editor-send):focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: var(--ui-focus-offset);
+}
+
+@media (max-width: 640px) {
+    .chat-composer .composer-input {
+        --textarea-max-height: 130px;
+    }
+}
+
+@media (max-width: 640px),
+(pointer: coarse) {
+
+    /* 顶部留白不依赖键盘压缩后的高度；底边由聊天页共用的键盘几何控制。 */
+    .composer-editor {
+        padding: max(48px, calc(var(--safe-top) + 20px)) 0 0;
+    }
+
+    .composer-editor[open] {
+        align-items: flex-end;
+    }
+
+    .composer-editor::backdrop {
+        background: rgb(15 23 42 / 25%);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        transition-duration: .2s;
+    }
+
+    .composer-editor.is-open::backdrop {
+        transition-duration: .24s;
+    }
+
+    /* 标题和底栏保持内容高度，只有正文吸收键盘造成的高度变化。 */
+    .composer-editor-card {
+        display: grid;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        max-width: 100%;
+        height: 100%;
+        max-height: none;
+        border-radius: 24px 24px 0 0;
+        border-bottom: 0;
+        opacity: 1;
+        transform: translateY(var(--composer-editor-slide-distance, 100%));
+        transition: transform .2s cubic-bezier(.4, 0, 1, 1);
+    }
+
+    .composer-editor.is-open .composer-editor-card {
+        transition: transform var(--keyboard-transition-duration) var(--keyboard-transition-easing);
+    }
+
+    .composer-editor.is-opening-with-keyboard:not(.is-closing) .composer-editor-card {
+        transform: none;
+        clip-path: inset(100% 0 0);
+    }
+
+    .composer-editor.is-opening-with-keyboard.is-open .composer-editor-card {
+        clip-path: inset(0);
+        transition: clip-path var(--keyboard-transition-duration) var(--keyboard-transition-easing);
+    }
+
+    .composer-editor.is-open .composer-editor-card.is-dragging {
+        transition: none;
+    }
+
+    .composer-editor-drag {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        height: 28px;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .composer-editor-drag span {
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--ui-border);
+    }
+
+    .composer-editor-card.is-dragging .composer-editor-drag {
+        cursor: grabbing;
+    }
+
+    .composer-editor-header {
+        padding: 0 20px 8px;
+    }
+
+    .composer-editor-body {
+        padding: 0 20px;
+    }
+
+    .composer-editor-footer {
+        padding: 8px 20px calc(14px + var(--safe-bottom));
+    }
+
+    html.kb-regime-native .composer-editor-footer {
+        transition: padding-bottom var(--keyboard-transition-duration) var(--keyboard-transition-easing);
+    }
+
+    .composer-editor-shortcut {
+        display: none;
+    }
+
+    body.keyboard-is-open .composer-editor-footer {
+        padding-bottom: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chat-composer *,
+    .composer-editor,
+    .composer-editor *,
+    .composer-editor::backdrop {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Use the viewport geometry maintained by the public chat keyboard drivers. */
+html.kb-regime-native .composer-editor[open] {
+    bottom: var(--keyboard-height);
+    transition: bottom var(--keyboard-transition-duration) var(--keyboard-transition-easing);
+}
+
+html:not(.kb-regime-native) .app-container.browser-viewport-managed .composer-editor[open] {
+    top: var(--browser-visual-viewport-top);
+    bottom: auto;
+    height: var(--browser-visual-viewport-height);
+}
+
+.chat-area.composer-editor-background-frozen {
+    height: var(--composer-background-height) !important;
+    max-height: var(--composer-background-height) !important;
+    top: var(--composer-background-top) !important;
+    translate: 0 calc(var(--composer-background-translate) + var(--composer-background-viewport-shift, 0px)) !important;
+}
+
+.chat-area.composer-editor-background-frozen > .bottom-panel {
+    --safe-bottom: var(--composer-background-safe-bottom);
+}
+
+html:not(.kb-regime-native) .chat-area.composer-editor-background-frozen #chat-container {
+    scrollbar-width: var(--composer-background-scrollbar-width, auto);
+}
+
+html:not(.kb-regime-native) .chat-area.composer-editor-background-frozen #chat-container::-webkit-scrollbar {
+    --composer-background-scrollbar-size: inherit;
+    width: var(--composer-background-scrollbar-size, auto);
+}
